@@ -10,7 +10,7 @@ starts the API on loopback and serves Next.js on the port assigned by Hostinger.
 | Runtime and version | Node.js 24.x |
 | Root directory | `./` |
 | Package manager | npm |
-| Build command | `npm run build:hostinger` |
+| Build command | None |
 | Output directory | Leave blank |
 | Entry file | `server.cjs` |
 
@@ -20,6 +20,9 @@ the checked commit and Hostinger builds and starts it through its Git integratio
 
 Set these values in Hostinger before the first build.
 
+- `INVITEIDEAS_HOSTINGER_BUILD=1` runs the production build, database migrations
+  and catalog seed from npm's postinstall hook. The install step must run npm
+  lifecycle scripts and include dev dependencies.
 - `DATABASE_URL` points to the production MySQL database.
 - `APP_ORIGIN` is the exact public HTTPS origin, initially the temporary Hostinger
   URL if testing there, then `https://www.inviteideas.online`. Redeploy when it changes.

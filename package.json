@@ -8,6 +8,7 @@
     "dev": "concurrently -k \"npm run dev -w api\" \"npm run dev -w web\"",
     "build": "npm run generate -w api && npm run build -w api && npm run build -w web",
     "build:hostinger": "npm run build && npm run db:deploy && npm run db:seed",
+    "postinstall": "node deploy/hostinger-postinstall.cjs",
     "typecheck": "npm run generate -w api && npm run typecheck -w api && npm run typecheck -w web",
     "lint": "eslint apps --max-warnings 0",
     "test": "npm run test -w api",
