@@ -32,8 +32,9 @@ Set these values in Hostinger before the first build.
   at least 16 characters and remove the bootstrap password after verifying sign-in.
 - `SUPPORT_EMAIL` is the customer support address.
 
-Let Hostinger supply `PORT`. Leave `API_PORT` and `API_ORIGIN` unset so the
-frontend build and startup both use port 4000 for the local API.
+Let Hostinger supply `PORT`. Leave `API_PORT` and `API_ORIGIN` unset.
+The entry point starts the API on an available loopback port and forwards
+requests under `/api` to that private listener.
 Use the remaining settings in `.env.example` when configuring email, Google
 sign-in and Razorpay. Remove unused blank rows in hPanel.
 

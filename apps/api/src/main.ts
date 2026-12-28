@@ -46,6 +46,12 @@ async function bootstrap() {
     },
   }))
   app.enableShutdownHooks()
-  await app.listen(Number(process.env.API_PORT || 4000), '127.0.0.1')
+  const listener = await app.listen(Number(process.env.API_PORT || 4000), '127.0.0.1')
+  if (process.send) {
+    process.once('disconnect', () => { void app.close() })
+    const address = listener.address()
+    if (!address || typeof address === 'string') throw new Error('Expected a TCP address for the API.')
+    process.send(address.port)
+  }
 }
 void bootstrap()
