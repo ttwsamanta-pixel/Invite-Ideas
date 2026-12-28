@@ -1,7 +1,7 @@
 # Hostinger Cloud Hosting
 
 Import the GitHub repository as one Node.js Web App. The repository entry point
-starts the API on loopback and serves Next.js on the port assigned by Hostinger.
+serves the API and Next.js in one process on the port assigned by Hostinger.
 
 | Build setting | Value |
 | --- | --- |
@@ -33,8 +33,8 @@ Set these values in Hostinger before the first build.
 - `SUPPORT_EMAIL` is the customer support address.
 
 Let Hostinger supply `PORT`. Leave `API_PORT` and `API_ORIGIN` unset.
-The entry point starts the API on an available loopback port and forwards
-requests under `/api` to that private listener.
+The shared listener sends requests under `/api` directly to NestJS.
+Next.js server-side requests use `APP_ORIGIN` to reach that API.
 Use the remaining settings in `.env.example` when configuring email, Google
 sign-in and Razorpay. Remove unused blank rows in hPanel.
 

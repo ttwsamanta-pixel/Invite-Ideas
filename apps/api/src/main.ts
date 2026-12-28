@@ -25,7 +25,7 @@ if (!secret || secret.length < 32) throw new Error('Set JWT_SECRET to a random v
 })
 class AppModule {}
 
-async function bootstrap() {
+export async function createApi() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { bodyParser: false })
   app.setGlobalPrefix('api')
   if (process.env.NODE_ENV === 'production') app.set('trust proxy', 'loopback')
@@ -45,13 +45,12 @@ async function bootstrap() {
       if (req.url === '/api/payments/webhook') (req as Request & { rawBody?: Buffer }).rawBody = buffer
     },
   }))
-  app.enableShutdownHooks()
-  const listener = await app.listen(Number(process.env.API_PORT || 4000), '127.0.0.1')
-  if (process.send) {
-    process.once('disconnect', () => { void app.close() })
-    const address = listener.address()
-    if (!address || typeof address === 'string') throw new Error('Expected a TCP address for the API.')
-    process.send(address.port)
-  }
+  return app
 }
-void bootstrap()
+
+async function bootstrap() {
+  const app = await createApi()
+  app.enableShutdownHooks()
+  await app.listen(Number(process.env.API_PORT || 4000), '127.0.0.1')
+}
+if (require.main === module) void bootstrap()
