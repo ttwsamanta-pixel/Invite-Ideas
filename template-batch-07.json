@@ -1,0 +1,87 @@
+[
+  {
+    "id": "gantchhora",
+    "name": "Gantchhora",
+    "category": "bengali-wedding",
+    "style": "Illustrated Story",
+    "tier": "Premium",
+    "component": "GantchhoraWedding",
+    "offerPrice": 199900,
+    "regularPrice": 259900,
+    "config": {
+      "componentKey": "GantchhoraWedding",
+      "theme": "scarlet",
+      "image": "/images/gantchhora.webp",
+      "names": "আকাশ ও নীলা",
+      "language": "bn",
+      "place": "ধানমন্ডি, ঢাকা",
+      "editorLabels": {
+        "name": "Couple names (for example Rafi & Nabila)",
+        "story": "How you met",
+        "family": "A note to your guests"
+      },
+      "events": [
+        "গায়ে হলুদ",
+        "মেহেদি",
+        "আকদ",
+        "ওয়ালিমা",
+        "বৌভাত"
+      ],
+      "fields": [
+        {
+          "key": "ceremony",
+          "label": "Ceremony type",
+          "example": "akd",
+          "options": [
+            {
+              "value": "akd",
+              "label": "Akd (Muslim wedding)",
+              "events": [
+                "গায়ে হলুদ",
+                "মেহেদি",
+                "আকদ",
+                "ওয়ালিমা",
+                "বৌভাত"
+              ]
+            },
+            {
+              "value": "bibaho",
+              "label": "Shubho Bibaho (Hindu wedding)",
+              "events": [
+                "আশীর্বাদ",
+                "গায়ে হলুদ",
+                "শুভ বিবাহ",
+                "বৌভাত",
+                "রিসেপশন"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "family-first",
+          "label": "Family line for the first name",
+          "example": "মিঃ ও মিসেস সরকারের পুত্র"
+        },
+        {
+          "key": "family-second",
+          "label": "Family line for the second name",
+          "example": "মিঃ ও মিসেস চৌধুরীর কন্যা"
+        },
+        {
+          "key": "guest-note",
+          "label": "Note for guests",
+          "example": "অনুষ্ঠানস্থলের পাশেই গাড়ি রাখার ব্যবস্থা আছে। অনুগ্রহ করে অনুষ্ঠানের ৩০ মিনিট আগে আসবেন।"
+        }
+      ],
+      "sections": [
+        "events",
+        "countdown",
+        "gallery",
+        "story",
+        "family",
+        "rsvp",
+        "music"
+      ]
+    }
+  }
+]

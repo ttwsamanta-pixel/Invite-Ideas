@@ -8,6 +8,8 @@ export function toTemplateData(invitation: Invitation, rsvp: ReactNode) {
   const timeFormat = new Intl.DateTimeFormat(invitation.language, { timeStyle: 'short', timeZone: invitation.timezone })
   return {
     title: invitation.title,
+    language: invitation.language,
+    timezone: invitation.timezone,
     names: invitation.names,
     groomName: invitation.details?.['groom-name'] || first,
     brideName: invitation.details?.['bride-name'] || partners.join(' & '),
@@ -19,6 +21,7 @@ export function toTemplateData(invitation: Invitation, rsvp: ReactNode) {
     events: invitation.events.map((event, index) => ({
       id: event.startsAt + ':' + index,
       title: event.name,
+      startsAt: event.startsAt,
       date: dateFormat.format(new Date(event.startsAt)),
       time: timeFormat.format(new Date(event.startsAt)).replace(/[\u00a0\u2009\u202f]/g, ' '),
       venue: event.venue,

@@ -1,0 +1,178 @@
+/* Lal Jharokha — red and gold royal wedding website. All rules are scoped to .lj-site. */
+.lj-site {
+  --lj-red: #7d0f1c;
+  --lj-red-deep: #560812;
+  --lj-red-soft: #9b1b2a;
+  --lj-gold: #e8c376;
+  --lj-gold-deep: #c99a46;
+  --lj-cream: #fbefd6;
+  --lj-cream-deep: #f1dcb1;
+  --lj-ink: #4a0b14;
+  --lj-script: 'Great Vibes', 'Pinyon Script', cursive;
+  --lj-serif: 'Marcellus', 'Cormorant Garamond', Georgia, serif;
+  --lj-sans: 'Mulish', 'Hind Siliguri', system-ui, sans-serif;
+  position: relative;
+  min-height: 100svh;
+  overflow: clip;
+  padding-bottom: 40px;
+  background:
+    radial-gradient(ellipse 720px 620px at 50% 0, rgba(255, 196, 102, .25), transparent),
+    radial-gradient(circle, rgba(232, 195, 118, .08) 1.5px, transparent 2px) 0 0 / 26px 26px,
+    radial-gradient(ellipse 14px 22px at 50% 50%, rgba(232, 195, 118, .06) 60%, transparent 62%) 13px 13px / 52px 52px,
+    linear-gradient(180deg, var(--lj-red), var(--lj-red-deep));
+  color: var(--lj-cream);
+  font-family: var(--lj-sans);
+  font-weight: 400;
+  line-height: 1.7;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.lj-site img { display: block; max-width: 100%; }
+.lj-site a { color: inherit; }
+.lj-site :focus-visible { outline: 2px solid var(--lj-gold); outline-offset: 3px; }
+.lj-site .lj-hero:focus { outline: none; }
+.lj-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.lj-site .lj-caps { margin: 0 0 12px; font: 600 11px/1.9 var(--lj-sans); letter-spacing: .26em; text-transform: uppercase; }
+.lj-site .lj-gold { color: var(--lj-gold); }
+.lj-site .lj-small { font-size: 11px; margin-top: 18px; }
+.batch-render .lj-site h2 { margin: 0 0 12px; font: 400 clamp(30px, 8vw, 40px)/1.15 var(--lj-serif); color: var(--lj-cream); text-wrap: balance; }
+.lj-site .lj-lead { max-width: 380px; margin: 0 auto 24px; font-size: 14px; color: rgba(251, 239, 214, .8); }
+.lj-site .lj-finial { display: block; width: 64px; margin: 0 auto 10px; }
+.lj-site .lj-finial-dark path, .lj-site .lj-finial-dark circle { stroke: var(--lj-red); fill: none; }
+.lj-site .lj-finial-dark circle, .lj-site .lj-finial-dark path:first-child { fill: var(--lj-red); }
+
+/* Envelope opening */
+.lj-site .lj-opening { min-height: min(820px, 100svh); display: grid; place-content: center; justify-items: center; gap: 18px; padding: 40px 16px; }
+.lj-site .lj-envelope { position: relative; width: min(84vw, 380px); aspect-ratio: 1.45; perspective: 1200px; transform: rotate(-4deg); filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .45)); animation: lj-float 4s ease-in-out infinite; }
+.lj-site .lj-env-back { position: absolute; inset: 0; border-radius: 8px; background: linear-gradient(135deg, #f6d98e, #d9a94e 60%, #b9852f); }
+.lj-site .lj-env-letter {
+  position: absolute; left: 7%; right: 7%; top: 8%; bottom: 8%; z-index: 1;
+  display: grid; place-content: start center; text-align: center; gap: 6px; padding: 14px;
+  border-radius: 4px; background: var(--lj-cream); color: var(--lj-ink);
+  transition: transform 1.2s cubic-bezier(.2, .8, .2, 1) 1.3s;
+}
+.lj-site .lj-env-letter span { font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: #80500f; }
+.lj-site .lj-env-letter strong { font: 400 clamp(30px, 8vw, 42px)/1.1 var(--lj-script); color: var(--lj-red); }
+.lj-site .lj-env-pocket { position: absolute; inset: 0; z-index: 2; border-radius: 8px; background: linear-gradient(160deg, #eccb7b, #c8963f); clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%); }
+.lj-site .lj-env-pocket::after { content: ""; position: absolute; inset: 0; background: linear-gradient(30deg, transparent 49.6%, rgba(122, 80, 20, .35) 50%, transparent 50.6%), linear-gradient(-30deg, transparent 49.6%, rgba(122, 80, 20, .35) 50%, transparent 50.6%); }
+.lj-site .lj-env-flap { position: absolute; left: 0; right: 0; top: 0; height: 60%; z-index: 3; background: linear-gradient(180deg, #f3d488, #d4a24a); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top; transition: transform .9s cubic-bezier(.6, 0, .3, 1) .35s, z-index 0s .8s; }
+.lj-site .lj-seal {
+  position: absolute; left: 50%; top: 56%; z-index: 4; translate: -50% -50%;
+  width: clamp(64px, 18vw, 80px); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: radial-gradient(circle at 35% 30%, #c2283a, #8c0f1f 60%, #5e0712);
+  box-shadow: 0 0 0 4px rgba(140, 15, 31, .55), 0 0 0 7px rgba(232, 195, 118, .0), 0 8px 16px rgba(0, 0, 0, .35);
+  color: #f6d98e; font: 400 18px/1 var(--lj-serif); letter-spacing: .04em;
+  transition: transform .5s ease, opacity .5s ease;
+  animation: lj-pulse 2.2s ease-in-out infinite;
+}
+.lj-site .lj-seal span { display: grid; place-items: center; width: 74%; height: 74%; margin: auto; border: 1px dashed rgba(246, 217, 142, .7); border-radius: 50%; }
+.lj-site .lj-opening-hint { margin: 0; font: 400 26px/1 var(--lj-script); color: var(--lj-gold); }
+.lj-site .lj-skip { min-height: 40px; padding: 6px 18px; border: 1px solid rgba(232, 195, 118, .6); border-radius: 999px; background: transparent; color: var(--lj-cream); font: 600 11px/1 var(--lj-sans); letter-spacing: .2em; text-transform: uppercase; cursor: pointer; }
+.lj-site .lj-opening[data-opening="true"] .lj-envelope { animation: none; transform: none; transition: transform .6s ease; }
+.lj-site .lj-opening[data-opening="true"] .lj-seal { transform: scale(.4); opacity: 0; }
+.lj-site .lj-opening[data-opening="true"] .lj-env-flap { transform: rotateX(180deg); z-index: 0; }
+.lj-site .lj-opening[data-opening="true"] .lj-env-letter { transform: translateY(-62%); z-index: 1; }
+.lj-site .lj-opening[data-opening="true"] { animation: lj-fade-out .5s ease 2.7s forwards; }
+
+/* Phone-width column */
+.lj-site .lj-hero, .lj-site .lj-section, .lj-site .lj-footer { width: min(520px, calc(100% - 28px)); margin-inline: auto; }
+
+/* Hero */
+.lj-site .lj-hero { position: relative; z-index: 3; padding: 108px 0 30px; animation: lj-rise 1.2s cubic-bezier(.2, .7, .2, 1) both; }
+.lj-site .lj-valance { position: absolute; z-index: 2; inset: 0 0 auto; width: 100%; height: 84px; pointer-events: none; }
+.lj-site .lj-curtain { position: absolute; z-index: 1; top: 0; width: min(31vw, 250px); pointer-events: none; -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
+.lj-site .lj-curtain-left { left: 0; }
+.lj-site .lj-curtain-right { right: 0; transform: scaleX(-1); }
+.lj-site .lj-invocation { margin: 0 0 10px; font-size: 12px; letter-spacing: .14em; color: var(--lj-gold); }
+.lj-site .lj-names { display: flex; flex-direction: column; align-items: center; margin: 4px 0 10px; font: 400 clamp(56px, 16vw, 84px)/1 var(--lj-script); color: var(--lj-cream); text-shadow: 0 2px 18px rgba(0, 0, 0, .25); }
+.lj-site .lj-names em { font: italic 400 .5em/1.2 var(--lj-serif); color: var(--lj-gold); }
+.lj-site .lj-marrying { margin: 0; font: 600 12px/1.6 var(--lj-sans); letter-spacing: .26em; text-transform: uppercase; }
+.lj-site .lj-hashtag { margin: 6px 0 0; font-size: 13px; letter-spacing: .08em; color: var(--lj-gold); }
+.lj-site .lj-hero-meta { display: grid; gap: 4px; margin: 22px 0; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
+.lj-site .lj-hero-meta p { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin: 0; }
+.lj-site .lj-hero-meta svg { width: 16px; height: 16px; fill: none; stroke: var(--lj-gold); stroke-width: 1.6; }
+.lj-site .lj-countdown { display: flex; justify-content: center; gap: 10px; }
+.lj-site .lj-countdown div { width: clamp(64px, 18vw, 82px); padding: 10px 4px 8px; border-radius: 10px; background: var(--lj-cream); color: var(--lj-red); box-shadow: 0 0 0 1px var(--lj-gold-deep), 0 10px 24px -10px rgba(0, 0, 0, .5); }
+.lj-site .lj-countdown b { display: block; font: 400 clamp(26px, 7vw, 32px)/1 var(--lj-serif); font-variant-numeric: tabular-nums; }
+.lj-site .lj-countdown span { font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #80500f; }
+.lj-site .lj-until { margin: 14px 0 0; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: rgba(251, 239, 214, .75); }
+.lj-site .lj-portrait { width: 78%; margin: 30px auto 0; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 999px 999px 14px 14px; box-shadow: 0 0 0 3px var(--lj-red), 0 0 0 5px var(--lj-gold), 0 30px 50px -20px rgba(0, 0, 0, .6); }
+.lj-site .lj-portrait img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Sections */
+.lj-site .lj-section { padding-top: 34px; }
+.lj-site [data-reveal-ready] { opacity: 0; transform: translateY(26px); transition: opacity .8s ease, transform .9s cubic-bezier(.2, .7, .2, 1); }
+.lj-site [data-reveal-ready].is-visible { opacity: 1; transform: none; }
+
+/* Cream families card */
+.lj-site .lj-scroll-card { position: relative; padding: 70px 26px 40px; border-radius: 50% 50% 18px 18px / 120px 120px 18px 18px; background: linear-gradient(180deg, var(--lj-cream), var(--lj-cream-deep)); color: var(--lj-ink); box-shadow: 0 0 0 2px var(--lj-gold-deep), 0 0 0 8px rgba(232, 195, 118, .25), 0 30px 60px -30px rgba(0, 0, 0, .6); }
+.lj-site .lj-scroll-card .lj-caps { color: var(--lj-red); }
+.lj-site .lj-card-names { display: flex; flex-direction: column; margin: 10px 0 6px; font: 400 clamp(44px, 12vw, 58px)/1.05 var(--lj-script); color: var(--lj-red); }
+.lj-site .lj-card-names em { font: italic 400 .45em/1.3 var(--lj-serif); color: var(--lj-gold-deep); }
+.lj-site .lj-family { margin: 0 0 4px; font: 400 16px/1.5 var(--lj-serif); letter-spacing: .06em; white-space: pre-line; }
+.lj-site .lj-card-date { margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(201, 154, 70, .5); }
+
+/* Panels */
+.lj-site .lj-panel { position: relative; padding: 34px 22px; border-radius: 16px; background: linear-gradient(180deg, rgba(86, 8, 18, .55), rgba(86, 8, 18, .85)); box-shadow: inset 0 0 0 1px rgba(232, 195, 118, .45), inset 0 0 0 6px rgba(232, 195, 118, .08); }
+.lj-site .lj-lanterns { display: block; width: 100%; height: 76px; margin: -34px 0 12px; }
+.lj-site .lj-lantern { animation: lj-sway 4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: top center; }
+.lj-site .lj-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.lj-site .lj-chips button { display: grid; justify-items: center; gap: 4px; width: 92px; padding: 12px 6px 10px; border: 1px solid rgba(232, 195, 118, .6); border-radius: 46px 46px 12px 12px; background: rgba(251, 239, 214, .06); color: var(--lj-cream); font: 600 10px/1.3 var(--lj-sans); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: background .3s, transform .3s; }
+.lj-site .lj-chips button:hover { background: rgba(232, 195, 118, .16); transform: translateY(-3px); }
+.lj-site .lj-chip-icon { width: 34px; color: var(--lj-gold); }
+
+/* Event cards */
+.lj-site .lj-event { position: relative; padding: 56px 22px 30px; border-radius: 50% 50% 18px 18px / 110px 110px 18px 18px; background: radial-gradient(circle at 50% 30%, rgba(255, 196, 102, .28), transparent 60%), linear-gradient(180deg, var(--lj-red-soft), var(--lj-red-deep)); box-shadow: 0 0 0 1px var(--lj-gold-deep), 0 0 0 6px rgba(86, 8, 18, .9), 0 0 0 7px rgba(232, 195, 118, .6), 0 30px 60px -30px rgba(0, 0, 0, .7); scroll-margin-top: 20px; }
+.batch-render .lj-site .lj-event-title { margin: 0 0 18px; font: 400 clamp(48px, 13vw, 62px)/1 var(--lj-script); color: var(--lj-cream); }
+.lj-site .lj-event-art { display: grid; place-items: center; width: 82%; aspect-ratio: 1; margin: 0 auto 20px; overflow: hidden; border-radius: 50%; background: radial-gradient(circle, rgba(255, 215, 122, .4), rgba(255, 215, 122, .06) 65%); box-shadow: 0 0 0 1px rgba(232, 195, 118, .6), 0 0 0 10px rgba(232, 195, 118, .08); color: var(--lj-gold); }
+.lj-site .lj-event-art img { width: 100%; height: 100%; object-fit: cover; }
+.lj-site .lj-event-art svg { width: 48%; }
+.lj-site .lj-event-note { max-width: 360px; margin: 0 auto 18px; font-size: 14px; color: rgba(251, 239, 214, .85); white-space: pre-line; }
+.lj-site .lj-event-facts { display: grid; gap: 0; max-width: 360px; margin: 0 auto 22px; text-align: left; }
+.lj-site .lj-event-facts div { display: grid; grid-template-columns: 80px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(232, 195, 118, .25); }
+.lj-site .lj-event-facts dt { font-size: 10px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--lj-gold); padding-top: 3px; }
+.lj-site .lj-event-facts dd { margin: 0; font-size: 15px; }
+.lj-site .lj-event-actions { display: grid; gap: 10px; max-width: 280px; margin: 0 auto; }
+.lj-site .lj-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 18px; border: 1px solid var(--lj-gold); border-radius: 999px; font: 600 11px/1 var(--lj-sans); letter-spacing: .18em; text-transform: uppercase; text-decoration: none; color: var(--lj-cream); transition: background .3s, color .3s; }
+.lj-site .lj-btn:hover { background: rgba(232, 195, 118, .16); }
+.lj-site .lj-btn-gold { background: linear-gradient(180deg, #f6d98e, var(--lj-gold-deep)); border-color: var(--lj-gold-deep); color: var(--lj-ink); }
+.lj-site .lj-btn-gold:hover { background: var(--lj-cream); color: var(--lj-ink); }
+
+/* Story, gallery, note */
+.lj-site .lj-story-text { max-width: 400px; margin: 0 auto; font: 400 17px/1.8 var(--lj-serif); white-space: pre-line; }
+.lj-site .lj-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lj-site .lj-gallery figure { margin: 0; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 60px 60px 10px 10px; box-shadow: 0 0 0 1px var(--lj-gold-deep); }
+.lj-site .lj-gallery figure:first-child { grid-column: 1 / -1; aspect-ratio: 4 / 3; border-radius: 120px 120px 10px 10px; }
+.lj-site .lj-gallery img { width: 100%; height: 100%; object-fit: cover; }
+.lj-site .lj-note { padding: 34px 26px; border-radius: 6px; background: var(--lj-cream); color: var(--lj-ink); box-shadow: 0 0 0 1px var(--lj-gold-deep), 0 24px 50px -28px rgba(0, 0, 0, .6); rotate: -1deg; }
+.lj-site .lj-note .lj-caps { color: var(--lj-red); }
+.lj-site .lj-note-text { margin: 0; font: 400 18px/1.7 var(--lj-serif); white-space: pre-line; }
+.lj-site .lj-note-sign { margin: 18px 0 0; font: 400 30px/1 var(--lj-script); color: var(--lj-red); }
+.lj-site .lj-details { margin: 0; text-align: left; }
+.lj-site .lj-details div { padding: 12px 0; border-bottom: 1px solid rgba(232, 195, 118, .25); }
+.lj-site .lj-details dt { font: 400 18px/1.3 var(--lj-serif); color: var(--lj-gold); }
+.lj-site .lj-details dd { margin: 4px 0 0; font-size: 14px; white-space: pre-wrap; }
+
+/* RSVP and footer */
+.batch-render .lj-site #invitation-rsvp form { width: 100%; border-radius: 14px; background: var(--lj-cream); box-shadow: 0 0 0 1px var(--lj-gold-deep); font-family: var(--lj-sans); }
+.batch-render .lj-site #invitation-rsvp .button { width: 100%; border-radius: 999px; background: var(--lj-red); border-color: var(--lj-red); letter-spacing: .14em; text-transform: uppercase; font-size: 12px; }
+.batch-render .lj-site #invitation-rsvp > p { color: var(--lj-cream); }
+.lj-site .lj-footer { padding: 50px 0 60px; }
+.lj-site .lj-footer-names { margin: 0; font: 400 clamp(40px, 11vw, 54px)/1.1 var(--lj-script); }
+.batch-render .lj-site .music-button { border: 1px solid var(--lj-gold); background: rgba(86, 8, 18, .85); color: var(--lj-gold); }
+
+@keyframes lj-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+@keyframes lj-pulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(140, 15, 31, .55), 0 0 0 7px rgba(232, 195, 118, 0), 0 8px 16px rgba(0, 0, 0, .35); } 50% { box-shadow: 0 0 0 4px rgba(140, 15, 31, .55), 0 0 0 12px rgba(232, 195, 118, .25), 0 8px 16px rgba(0, 0, 0, .35); } }
+@keyframes lj-fade-out { to { opacity: 0; } }
+@keyframes lj-rise { from { opacity: 0; transform: translateY(30px); } }
+@keyframes lj-sway { from { rotate: -3deg; } to { rotate: 3deg; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lj-site *, .lj-site *::before, .lj-site *::after { animation: none !important; transition: none !important; }
+  .lj-site [data-reveal-ready] { opacity: 1; transform: none; }
+}
+
+/* Bengali and Hindi scripts break apart when letter-spaced, and the Latin script font has no glyphs for them. */
+.lj-site:is(:lang(bn), :lang(hi)) { --lj-script: 'Tiro Bangla', 'Noto Serif Bengali', 'Nirmala UI', serif; --lj-sans: 'Hind Siliguri', 'Nirmala UI', sans-serif; }
+.lj-site:is(:lang(bn), :lang(hi)) * { letter-spacing: normal !important; }

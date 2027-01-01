@@ -28,6 +28,12 @@ export const INVITE_IDEAS_TEMPLATE_REGISTRY = {
   PhoolonKiBaraat: dynamic(() => import('./PhoolonKiBaraat')),
   SheeshMahal: dynamic(() => import('./SheeshMahal')),
   RajwadiParchment: dynamic(() => import('./RajwadiParchment')),
+  PichwaiLotus: dynamic(() => import('./PichwaiLotus')),
+  GantchhoraWedding: dynamic(() => import('./GantchhoraWedding')),
+  LalJharokha: dynamic(() => import('./LalJharokha')),
+  ShiuliBagan: dynamic(() => import('./ShiuliBagan')),
+  GangaSandhya: dynamic(() => import('./GangaSandhya')),
+  NotunGolpo: dynamic(() => import('./NotunGolpo')),
 } as const
 
 export function resolveTemplate(key: string) {

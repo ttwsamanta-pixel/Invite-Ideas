@@ -1,0 +1,123 @@
+[
+  {
+    "id": "shiuli-bagan",
+    "name": "Shiuli Bagan",
+    "category": "bengali-wedding",
+    "culture": "Bengali",
+    "style": "Floral Garden",
+    "tier": "Premium",
+    "component": "ShiuliBagan",
+    "offerPrice": 199900,
+    "regularPrice": 259900,
+    "config": {
+      "componentKey": "ShiuliBagan",
+      "theme": "rose",
+      "image": "/images/shiuli-bagan.webp",
+      "names": "Arnab & Tiyasha",
+      "language": "en",
+      "place": "Rajbari Bawali, West Bengal",
+      "editorLabels": {
+        "name": "Couple names (for example Arnab & Tiyasha)",
+        "story": "How it began",
+        "family": "A note from the couple"
+      },
+      "events": [
+        "Aiburobhat",
+        "Gaye Holud",
+        "Wedding",
+        "Reception"
+      ],
+      "fields": [
+        {
+          "key": "family-first",
+          "label": "Family line for the first name",
+          "example": "Son of Mr. Debashis & Mrs. Sharmila Ghosh"
+        },
+        {
+          "key": "family-second",
+          "label": "Family line for the second name",
+          "example": "Daughter of Mr. Pradip & Mrs. Anuradha Dutta"
+        },
+        {
+          "key": "dress-code",
+          "label": "Dress code",
+          "example": "Yellow for the holud, and anything you can dance in for the reception."
+        },
+        {
+          "key": "stay",
+          "label": "Stay and travel",
+          "example": "Rooms are held for guests at the rajbari. Buses leave Kolkata at 9 am each day."
+        }
+      ],
+      "sections": [
+        "events",
+        "countdown",
+        "gallery",
+        "story",
+        "family",
+        "rsvp",
+        "music"
+      ]
+    }
+  },
+  {
+    "id": "ganga-sandhya",
+    "name": "Ganga Sandhya",
+    "category": "wedding",
+    "style": "Day & Night Riverside",
+    "tier": "Luxury",
+    "component": "GangaSandhya",
+    "offerPrice": 249900,
+    "regularPrice": 319900,
+    "config": {
+      "componentKey": "GangaSandhya",
+      "theme": "midnight",
+      "image": "/images/ganga-sandhya.webp",
+      "names": "Ritwik & Sohini",
+      "language": "en",
+      "place": "Raichak on Ganges, West Bengal",
+      "editorLabels": {
+        "name": "Couple names (for example Ritwik & Sohini)",
+        "story": "Your story",
+        "family": "A few words for your guests"
+      },
+      "events": [
+        "Mehendi",
+        "Sangeet",
+        "Wedding",
+        "Reception"
+      ],
+      "fields": [
+        {
+          "key": "family-first",
+          "label": "Family line for the first name",
+          "example": "Son of Mr. Kaushik & Mrs. Madhumita Sen"
+        },
+        {
+          "key": "family-second",
+          "label": "Family line for the second name",
+          "example": "Daughter of Mr. Partha & Mrs. Indrani Basu"
+        },
+        {
+          "key": "travel",
+          "label": "Getting there",
+          "example": "Cars will meet guests at the jetty. The last boat back leaves at 11 pm."
+        },
+        {
+          "key": "contact",
+          "label": "Questions? Contact us",
+          "example": "Kaushik Sen: +91 00000 00000\nPartha Basu: +91 00000 00000"
+        }
+      ],
+      "sections": [
+        "events",
+        "countdown",
+        "gallery",
+        "story",
+        "family",
+        "rsvp",
+        "music"
+      ]
+    }
+  }
+]

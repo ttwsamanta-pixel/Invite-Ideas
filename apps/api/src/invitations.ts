@@ -91,7 +91,7 @@ export class InvitationsController {
   categories() { return this.db.category.findMany({ orderBy: { name: 'asc' } }) }
 
   @Get('music')
-  music() { return this.db.musicTrack.findMany({ where: { active: true }, select: { id: true, name: true, artist: true } }) }
+  music() { return this.db.musicTrack.findMany({ where: { active: true }, select: { id: true, name: true, artist: true, file: true }, orderBy: { name: 'asc' } }) }
 
   @UseGuards(AuthGuard)
   @Get('invitations')

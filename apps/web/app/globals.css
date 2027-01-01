@@ -962,3 +962,42 @@ th {
 }
 
 @media (min-width: 901px) { .filters { grid-template-columns: repeat(5, minmax(94px, 1fr)); } }
+
+/* Guided story editor (Notun Golpo) */
+.se .se-intro h2 { margin: 0; font: 700 clamp(28px, 6vw, 38px)/1.2 var(--serif); color: var(--deep); }
+.se .se-intro p { margin: 6px 0 0; color: #6b4a3a; }
+.se .se-help { margin: 0; font-size: 14px; color: #6b4a3a; }
+.se .se-required { color: #b3182c; }
+.se .se-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.se .se-segment { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.se .se-segment button { min-height: 46px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font: 600 15px/1.2 inherit; cursor: pointer; }
+.se .se-segment button[aria-checked="true"] { border-color: var(--deep); background: var(--deep); color: #fff; }
+.se .se-pair { display: grid; gap: 10px; }
+.se label { position: relative; }
+.se .se-english { margin-left: 10px; padding-left: 12px; border-left: 3px solid #d8a53d; font-size: 14px; }
+.se .se-count { display: block; margin-top: 3px; font-size: 12px; color: #9a7a66; }
+.se .se-event { display: grid; gap: 12px; margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.se .se-event-head { display: flex; align-items: center; gap: 12px; }
+.se .se-event-head img { flex: none; width: 48px; height: 56px; object-fit: cover; border-radius: 8px; background: #fcefda; }
+.se .se-event-name { flex: 1; min-width: 0; }
+.se .se-event-name input { font-weight: 600; }
+.se .se-event-actions { display: flex; gap: 4px; }
+.se .se-event-actions button, .se .se-hidden button { min-height: 40px; padding: 0 10px; border: 0; background: none; color: #b3182c; font: 600 14px/1 inherit; cursor: pointer; }
+.se .se-when { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
+.se .se-hidden { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1.5px dashed #d8a53d; border-radius: 12px; background: #fffaf0; }
+.se .se-hidden img { width: 36px; height: 42px; object-fit: cover; border-radius: 6px; opacity: .6; }
+.se .se-hidden div { display: grid; flex: 1; font-size: 14px; }
+.se .se-hidden span { color: #8a6a56; font-size: 13px; }
+.se .se-hidden button { border: 1px solid #d8a53d; border-radius: 999px; color: var(--deep); }
+.se .se-hidden button:disabled { opacity: .5; cursor: not-allowed; }
+.se .se-add > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.se .se-add button { min-height: 40px; padding: 0 14px; border: 1px solid #d8a53d; border-radius: 999px; background: #fff; color: var(--deep); font: 500 14px/1 inherit; cursor: pointer; }
+.se .se-add button:hover { background: #fff3dc; }
+.se .se-songs { display: grid; gap: 8px; }
+.se .se-song { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; cursor: pointer; }
+.se .se-song:has(input:checked) { border-color: var(--deep); box-shadow: 0 0 0 1px var(--deep); }
+.se .se-song input { width: auto; margin: 0; accent-color: var(--deep); }
+.se .se-song span { display: grid; flex: 1; font-size: 13px; color: #8a6a56; }
+.se .se-song strong { font-size: 15px; color: var(--ink); }
+.se .se-song button { width: 40px; height: 40px; border: 1px solid #d8a53d; border-radius: 50%; background: #fffaf0; color: var(--deep); cursor: pointer; }
+@media (max-width: 480px) { .se .se-segment { grid-template-columns: 1fr; } .se .se-when { grid-template-columns: 1fr; } }

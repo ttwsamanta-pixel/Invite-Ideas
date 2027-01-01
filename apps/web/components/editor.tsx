@@ -6,6 +6,7 @@ import { useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { InvitationView } from './invitation'
+import { StoryEditor } from './story-editor'
 import { api, HttpError } from '../lib/client'
 import type { Invitation, Template } from '../lib/data'
 
@@ -16,8 +17,9 @@ const schema = z.object({
   events: z.array(z.object({ name: short, date: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/), venue: short, mapUrl: z.union([z.url({ protocol: /^https$/ }), z.literal('')]), description: z.string().max(4000) })).min(1).max(20),
 })
 type Fields = z.infer<typeof schema>
+export type EditorFields = Fields
 const emptyEvent = { name: '', date: '', venue: '', mapUrl: '', description: '' }
-type Track = { id: string; name: string; artist: string }
+type Track = { id: string; name: string; artist: string; file?: string }
 function indiaLocal(iso: string) {
   return new Date(Date.parse(iso) + 19_800_000).toISOString().slice(0, 16)
 }
@@ -31,13 +33,15 @@ export function Editor({ templates, selected, id, owner }: { templates: Template
   const [livePreview, setLivePreview] = useState(false)
   const draftRequest = useRef<string>(undefined)
   const [template, setTemplate] = useState(selected || templates[0]?.slug || '')
-  const { register, reset, control, handleSubmit, formState, getValues, setValue } = useForm<Fields>({
+  const form = useForm<Fields>({
     resolver: zodResolver(schema),
     defaultValues: { title: '', names: '', language: 'en', story: '', family: '', details: {}, rsvpEnabled: true, musicId: '', events: [emptyEvent] },
   })
+  const { register, reset, control, handleSubmit, formState, getValues, setValue } = form
   const draftId = id || existing?.id
   const formValues = useWatch({ control })
-  const { fields, append, remove, replace } = useFieldArray({ control, name: 'events' })
+  const eventArray = useFieldArray({ control, name: 'events' })
+  const { fields, append, remove, replace } = eventArray
   useEffect(() => {
     let live = true
     const access = id ? api<Invitation>('/invitations/' + id) : api('/auth/me')
@@ -79,6 +83,8 @@ export function Editor({ templates, selected, id, owner }: { templates: Template
       .catch(failure => { if (active) setError(failure.message) })
     return () => { active = false }
   }, [config?.componentKey, draftId, owner, ready, template])
+  // Templates with a guided editor replace the basic, event and guest sections with their own form.
+  const guided = config?.componentKey === 'NotunGolpo'
   const locked = existing && !['DRAFT', 'ACTIVE'].includes(existing.status || '')
   const save = handleSubmit(async data => {
     setError('')
@@ -116,7 +122,7 @@ export function Editor({ templates, selected, id, owner }: { templates: Template
     {!ready && !error && <p role="status">Loading invitation editor…</p>}
     {locked && <p className="panel">This invitation is {existing.status === 'LOCKED' ? 'locked because the final event has started.' : 'awaiting payment or archived.'} <Link href="/dashboard">Back to dashboard</Link></p>}
     {ready && !locked && <div className="split"><form className="stack" onSubmit={save}>
-      <section className="panel stack"><h2>Basic details</h2>
+      {guided && config ? <StoryEditor form={form} events={eventArray} config={config} tracks={trackList} /> : <><section className="panel stack"><h2>Basic details</h2>
         {!draftId && !config?.componentKey && <label>Template<select value={template} onChange={e => setTemplate(e.target.value)}>{templates.map(item => <option key={item.slug} value={item.slug}>{item.name}</option>)}</select></label>}
         <div className="field-grid"><label>Invitation title<input {...register('title')} required maxLength={180} /></label><label>{config?.editorLabels?.name || 'Names'}<input {...register('names')} required maxLength={180} /></label></div>
         <label>Invitation language<select {...register('language')}><option value="en">English</option><option value="bn">বাংলা</option><option value="hi">हिन्दी</option></select></label>
@@ -129,9 +135,20 @@ export function Editor({ templates, selected, id, owner }: { templates: Template
         {fields.length < 20 && <button type="button" className="button outline" onClick={() => append(emptyEvent)}>Add another event</button>}
       </section>
       {config?.fields?.length ? <section className="panel stack"><h2>Guest information</h2>
-        {config.fields.map(field => <label key={field.key}>{field.label}<textarea {...register(`details.${field.key}`)} maxLength={500} /></label>)}
-      </section> : null}
-      <section className="panel stack"><h2>Personal touches</h2><label>{config?.editorLabels?.story || 'Story'}<textarea {...register('story')} maxLength={4000} /></label><label>{config?.editorLabels?.family || 'Family or additional message'}<textarea {...register('family')} maxLength={4000} /></label><label>Background music<select {...register('musicId')}><option value="">No music</option>{trackList.map(track => <option value={track.id} key={track.id}>{track.name} · {track.artist}</option>)}</select></label>
+        {config.fields.map(field => field.options ? <label key={field.key}>{field.label}<select {...register(`details.${field.key}`, { onChange: event => {
+          // Swap the sample schedule only while the event names still match another option's untouched list.
+          const options = field.options!
+          const next = options.find(option => option.value === event.target.value)
+          const names = getValues('events').map(item => item.name.trim())
+          const untouched = names.every(name => !name) || options.some(option => option.events && option.events.join('\n') === names.join('\n'))
+          if (next?.events && untouched) {
+            const current = getValues('events')
+            replace(next.events.map((name, index) => ({ ...(current[index] || emptyEvent), name })))
+          }
+        } })}>{field.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+          : <label key={field.key}>{field.label}<textarea {...register(`details.${field.key}`)} maxLength={500} /></label>)}
+      </section> : null}</>}
+      <section className="panel stack"><h2>Personal touches</h2><label>{config?.editorLabels?.story || 'Story'}<textarea {...register('story')} maxLength={4000} /></label><label>{config?.editorLabels?.family || 'Family or additional message'}<textarea {...register('family')} maxLength={4000} /></label>{!guided && <label>Background music<select {...register('musicId')}><option value="">No music</option>{trackList.map(track => <option value={track.id} key={track.id}>{track.name} · {track.artist}</option>)}</select></label>}
       <label className="checkbox"><input type="checkbox" {...register('rsvpEnabled')} /> Enable guest RSVP</label></section>
       {Object.keys(formState.errors).length > 0 && <p role="alert" className="error">Check the required fields, event dates and HTTPS map links.</p>}
       <button className="button" disabled={formState.isSubmitting || uploading}>{formState.isSubmitting ? 'Saving…' : owner ? 'Save invitation' : 'Save & preview'}</button>

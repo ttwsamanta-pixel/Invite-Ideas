@@ -99,3 +99,43 @@ The five React designs and scoped styles live in `apps/web/templates`. The versi
 ## Uploaded template batch 04
 
 `template-batch-04.json` seeds five templates and their supplied prices, converted from INR to paise. The only new category is Festive. Christian Garden is filed under Wedding with Christian culture metadata. The uploaded designs reuse the existing invitation adapter, event timeline, gallery, music button, scroll reveal, and RSVP form. Run `npm run db:seed` to add the batch to an existing database.
+
+## Template batch 06: Pichwai Lotus
+
+`template-batch-06.json` adds Pichwai Lotus, a pastel luxury wedding website built in-house: hand-drawn SVG lotus pond and marigold toran artwork (`apps/web/templates/pichwai-art.tsx`), a monogram hero arch, a save-the-date ribbon, arched event cards with Google Calendar links, a live countdown, a dense arched gallery with a lightbox, venue and guest notes, and a hashtag footer. Headings are translated for English, Bengali and Hindi. Fonts (Cormorant Garamond, Jost) load from Google Fonts with system serif fallbacks.
+
+It introduces the `lotus-arch` cinematic opening (pastel doors part around a lotus seal), which the admin config schema now accepts. The template adapter also exposes `language` and each event's `startsAt`. Run `npm run db:seed` to add the template to an existing database.
+
+## Template batch 07: Gantchhora
+
+`template-batch-07.json` adds Gantchhora, a story-style Bengali wedding invitation built in-house. Guests untie a red-and-white thread knot to open a gatefold card, then scroll through the blessing line, the families card, a countdown, an event list with ceremony icons, the couple's story, a photo strip, guest notes, the RSVP letter and a closing message. A বাং / EN switch changes labels, Bengali numerals, dates and Bengali time-of-day wording without reloading.
+
+The **Ceremony type** field selects Akd (Muslim) or Shubho Bibaho (Hindu) wording and blessing line. Config fields may now declare `options`, which the editor shows as a dropdown; an option's `events` list replaces the sample schedule while the customer has not renamed the events. Preview either variant with `/preview/template/gantchhora?ceremony=bibaho`. The adapter also exposes the invitation `timezone`. Run `npm run db:seed` to add the template.
+
+## Template batch 08: Lal Jharokha
+
+`template-batch-08.json` adds Lal Jharokha, a red and gold wedding website. Guests tap a wax seal with the couple's initials to open an envelope, then scroll through a curtained hero with a countdown, the families card, one arched card per event, the story, gallery, a note and RSVP.
+
+## Template batch 09: Shiuli Bagan and Ganga Sandhya
+
+`template-batch-09.json` adds two designs with original SVG artwork:
+
+- **Shiuli Bagan**: guests brush shiuli flowers off a brass plate to open it, and rub a foil card to reveal the date (a "show it" button does the same). Photos appear in a carousel and events are grouped by day.
+- **Ganga Sandhya**: guests light a diya to open it. A Day / Evening switch recolours the river scene and the whole page, and each event card shows the sun or moon at the event's time of day.
+
+Batches 07 to 09 share helpers in `apps/web/templates/invite-kit.tsx` (countdown, calendar links, date formatting, opening timer, scratch card). Labels are available in English, Bengali and Hindi, except Gantchhora, which has Bengali and English. Run `npm run db:seed` to add the templates.
+
+## Template batch 10: Notun Golpo
+
+`template-batch-10.json` adds Notun Golpo, an illustrated Bengali wedding invitation. It opens on an envelope: an animated couple (`apps/web/public/images/notun-golpo/couple.webp`) peeks over a ribboned envelope with the couple's names, and tapping the wax seal opens it. A বাং / EN switch changes all wording; the `-en` fields supply English spellings of names, places and parents.
+
+After the envelope the invitation is one long scrolling page. The first screen (courtyard, lace bands, vine, kalash, alpana and petals) is drawn in code, with the running couple (`couple-run.webp`) on top. A red line that draws itself joins the sections:
+
+- **Families:** parents come from the groom/bride family fields.
+- **Countdown**
+- **কবে, কোথায়:** each event picks its picture and line from its name. The names it recognises are আশীর্বাদ, মেহেন্দি, গায়ে হলুদ, বিবাহ, বৌভাত and রিসেপশন; any other event takes a spare picture.
+- **Story, photos and note**
+- **RSVP**
+- **Goodbye**
+
+All pictures are animated WebP files in `apps/web/public/images/notun-golpo/`, made from the owner's GIFs.

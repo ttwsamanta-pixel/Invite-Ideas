@@ -7,6 +7,11 @@ import batchTwo from '../../../template-batch-02.json'
 import batchThree from '../../../template-batch-03.json'
 import batchFour from '../../../template-batch-04.json'
 import batchFive from '../../../template-batch-05.json'
+import batchSix from '../../../template-batch-06.json'
+import batchSeven from '../../../template-batch-07.json'
+import batchEight from '../../../template-batch-08.json'
+import batchNine from '../../../template-batch-09.json'
+import batchTen from '../../../template-batch-10.json'
 
 const db = new Db()
 async function seed() {
@@ -74,7 +79,7 @@ async function seed() {
       }
     })
   }
-  for (const design of [...batchThree, ...batchFour, ...batchFive]) {
+  for (const design of [...batchThree, ...batchFour, ...batchFive, ...batchSix, ...batchSeven, ...batchEight, ...batchNine, ...batchTen]) {
     await db.template.upsert({
       where: { slug: design.id }, update: {},
       create: {

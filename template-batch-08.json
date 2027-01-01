@@ -1,0 +1,34 @@
+[
+  {
+    "id": "lal-jharokha",
+    "name": "Lal Jharokha",
+    "category": "wedding",
+    "style": "Royal Red & Gold",
+    "tier": "Luxury",
+    "component": "LalJharokha",
+    "offerPrice": 229900,
+    "regularPrice": 289900,
+    "config": {
+      "componentKey": "LalJharokha",
+      "theme": "scarlet",
+      "image": "/images/lal-jharokha.webp",
+      "names": "Ananya & Sayan",
+      "language": "en",
+      "place": "The Oberoi Grand, Kolkata",
+      "editorLabels": {
+        "name": "Couple names (for example Ananya & Sayan)",
+        "story": "Our story",
+        "family": "A note from the couple"
+      },
+      "events": ["Haldi", "Mehendi", "Sangeet", "Wedding", "Reception"],
+      "fields": [
+        { "key": "invocation", "label": "Blessing line at the top (optional)", "example": "|| Shri Ganeshaya Namah ||" },
+        { "key": "hashtag", "label": "Wedding hashtag (optional)", "example": "#SayanWedsAnanya" },
+        { "key": "family-first", "label": "First family line", "example": "Mr. Subrata & Mrs. Rina Banerjee" },
+        { "key": "family-second", "label": "Second family line", "example": "Mr. Amitava & Mrs. Sutapa Mukherjee" },
+        { "key": "guest-note", "label": "Note for guests", "example": "Traditional attire is welcome. Valet parking is available at the venue." }
+      ],
+      "sections": ["events", "countdown", "gallery", "story", "family", "rsvp", "music"]
+    }
+  }
+]

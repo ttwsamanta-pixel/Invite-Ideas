@@ -1,0 +1,109 @@
+[
+  {
+    "id": "notun-golpo",
+    "name": "Notun Golpo",
+    "category": "bengali-wedding",
+    "culture": "Bengali",
+    "style": "Illustrated Envelope",
+    "tier": "Premium",
+    "component": "NotunGolpo",
+    "offerPrice": 199900,
+    "regularPrice": 259900,
+    "config": {
+      "componentKey": "NotunGolpo",
+      "theme": "scarlet",
+      "image": "/images/notun-golpo.webp",
+      "names": "শুভাশিস ও অরুনিমা",
+      "language": "bn",
+      "place": "কলকাতা",
+      "editorLabels": {
+        "name": "Couple names in Bengali (for example শুভাশিস ও অরুনিমা)",
+        "story": "Your story",
+        "family": "A note to your guests"
+      },
+      "events": [
+        "আশীর্বাদ",
+        "মেহেন্দি",
+        "গায়ে হলুদ",
+        "শুভ বিবাহ",
+        "বৌভাত",
+        "রিসেপশন"
+      ],
+      "fields": [
+        {
+          "key": "languages",
+          "label": "Invitation language",
+          "example": "both",
+          "options": [
+            {
+              "value": "both",
+              "label": "Bangla + English"
+            },
+            {
+              "value": "bn",
+              "label": "Bangla"
+            },
+            {
+              "value": "en",
+              "label": "English"
+            }
+          ]
+        },
+        {
+          "key": "names-en",
+          "label": "Couple names in English",
+          "example": "Shubhashis & Arunima"
+        },
+        {
+          "key": "invocation",
+          "label": "Blessing line at the top",
+          "example": "শ্রী শ্রী প্রজাপতয়ে নমঃ"
+        },
+        {
+          "key": "city",
+          "label": "Place shown on the first page (city)",
+          "example": "কলকাতা"
+        },
+        {
+          "key": "city-en",
+          "label": "Place in English",
+          "example": "Kolkata"
+        },
+        {
+          "key": "bengali-date",
+          "label": "Bengali calendar date (optional)",
+          "example": "৬ ফাল্গুন ১৪৩৩"
+        },
+        {
+          "key": "groom-family",
+          "label": "Groom's parents (shown before পুত্র)",
+          "example": "সুবীর দাস ও মিতা দাসের"
+        },
+        {
+          "key": "groom-family-en",
+          "label": "Groom's parents in English",
+          "example": "Subir & Mita Das"
+        },
+        {
+          "key": "bride-family",
+          "label": "Bride's parents (shown before কন্যা)",
+          "example": "প্রদীপ সাহা ও রীনা সাহার"
+        },
+        {
+          "key": "bride-family-en",
+          "label": "Bride's parents in English",
+          "example": "Pradip & Rina Saha"
+        }
+      ],
+      "sections": [
+        "events",
+        "countdown",
+        "gallery",
+        "story",
+        "family",
+        "rsvp",
+        "music"
+      ]
+    }
+  }
+]

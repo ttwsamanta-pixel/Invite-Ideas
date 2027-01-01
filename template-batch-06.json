@@ -1,0 +1,60 @@
+[
+  {
+    "id": "pichwai-lotus",
+    "name": "Pichwai Lotus",
+    "category": "wedding",
+    "style": "Pichwai Pastel",
+    "tier": "Luxury",
+    "opening": {
+      "type": "lotus-arch",
+      "duration": 4600
+    },
+    "component": "PichwaiLotus",
+    "offerPrice": 249900,
+    "regularPrice": 319900,
+    "config": {
+      "componentKey": "PichwaiLotus",
+      "theme": "rose",
+      "image": "/images/pichwai-lotus.webp",
+      "names": "Meher & Kabir",
+      "language": "en",
+      "place": "Udaipur",
+      "opening": {
+        "type": "lotus-arch",
+        "duration": 4600
+      },
+      "editorLabels": {
+        "name": "Couple names",
+        "story": "Our story",
+        "family": "A note to our guests"
+      },
+      "events": [
+        "Haldi",
+        "Mehendi & Sangeet",
+        "Pheras",
+        "Reception"
+      ],
+      "fields": [
+        {
+          "key": "dress-code",
+          "label": "Dress code",
+          "example": "Pastels and florals for the day events, festive Indian wear for the evening."
+        },
+        {
+          "key": "stay",
+          "label": "Stay & travel",
+          "example": "Rooms are reserved for our guests at the venue. Airport pickups run every two hours."
+        }
+      ],
+      "sections": [
+        "events",
+        "countdown",
+        "gallery",
+        "story",
+        "family",
+        "rsvp",
+        "music"
+      ]
+    }
+  }
+]
