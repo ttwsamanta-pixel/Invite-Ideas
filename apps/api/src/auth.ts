@@ -4,9 +4,9 @@ import { Throttle } from '@nestjs/throttler'
 import { hash, verify } from 'argon2'
 import type { Request, Response } from 'express'
 import { OAuth2Client } from 'google-auth-library'
-import { createTransport } from 'nodemailer'
 import { z } from 'zod'
 import { Db, digest, email, origin, password, short, token, validate } from './core'
+import { Settings } from './settings'
 
 export type Account = { id: string; email: string; name: string; role: 'ADMIN' | 'CUSTOMER' }
 export type AuthRequest = Request & { account: Account }
@@ -36,10 +36,13 @@ export class AdminGuard implements CanActivate {
 }
 @Injectable()
 export class Mail {
-  get available() { return Boolean(process.env.SMTP_URL && process.env.MAIL_FROM) }
+  constructor(private readonly settings: Settings) {}
+  /** Email works when SMTP is set up in the dashboard or in the environment. */
+  async available() { return Boolean(await this.settings.mailer()) }
   async send(to: string, subject: string, text: string) {
-    if (!this.available) throw new ServiceUnavailableException('Email delivery is unavailable.')
-    await createTransport(process.env.SMTP_URL!).sendMail({ to, subject, text, from: process.env.MAIL_FROM })
+    const mailer = await this.settings.mailer()
+    if (!mailer) throw new ServiceUnavailableException('Email delivery is unavailable.')
+    await mailer.transport.sendMail({ to, subject, text, from: mailer.from })
   }
 }
 @Injectable()
@@ -63,11 +66,12 @@ export class AuthService {
 @Controller('auth')
 @Throttle({ default: { limit: 20, ttl: 60_000 } })
 export class AuthController {
-  constructor(private readonly db: Db, private readonly auth: AuthService, private readonly mail: Mail) {}
+  constructor(private readonly db: Db, private readonly auth: AuthService, private readonly mail: Mail, private readonly settings: Settings) {}
 
   @Post('register')
   async register(@Body() raw: unknown) {
-    if (!this.mail.available) throw new ServiceUnavailableException('Email registration requires SMTP configuration.')
+    if (!(await this.settings.registrationOpen())) throw new ServiceUnavailableException('New accounts are not being accepted right now.')
+    if (!(await this.mail.available())) throw new ServiceUnavailableException('Email registration requires SMTP configuration.')
     const input = validate(z.object({ name: short, email, password, terms: z.literal(true) }), raw)
     const existing = await this.db.user.findUnique({ where: { email: input.email } })
     if (existing?.verifiedAt) return { message: 'Check your email or sign in if your account is already verified.' }
@@ -88,7 +92,7 @@ export class AuthController {
   async forgot(@Body() raw: unknown) {
     const input = validate(z.object({ email }), raw)
     const user = await this.db.user.findUnique({ where: { email: input.email } })
-    if (user?.verifiedAt && this.mail.available) await this.auth.emailToken(user, 'reset')
+    if (user?.verifiedAt && await this.mail.available()) await this.auth.emailToken(user, 'reset')
     return { message: 'If this email has an account, check your inbox for a reset link.' }
   }
 
@@ -132,24 +136,25 @@ export class AuthController {
   @Get('me')
   me(@Req() req: AuthRequest) { return req.account }
 
-  private googleClient() {
-    if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) throw new ServiceUnavailableException('Google sign-in is unavailable.')
-    return new OAuth2Client(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET, origin() + '/api/auth/google/callback')
+  private async googleClient() {
+    const google = await this.settings.google()
+    if (!google) throw new ServiceUnavailableException('Google sign-in is unavailable.')
+    return { client: new OAuth2Client(google.clientId, google.clientSecret, origin() + '/api/auth/google/callback'), clientId: google.clientId }
   }
   @Get('google')
-  google(@Res() res: Response) {
-    const client = this.googleClient()
+  async google(@Res() res: Response) {
+    const { client } = await this.googleClient()
     const state = token()
     res.cookie('oauth_state', state, { ...cookie(), maxAge: 600_000 })
     res.redirect(client.generateAuthUrl({ scope: ['openid', 'email', 'profile'], state }))
   }
   @Get('google/callback')
   async callback(@Req() req: Request, @Res() res: Response, @Query('state') state: string, @Query('code') code: string) {
-    const client = this.googleClient()
+    const { client, clientId } = await this.googleClient()
     if (!state || state !== req.cookies.oauth_state || typeof code !== 'string') throw new UnauthorizedException()
     res.clearCookie('oauth_state', cookie())
     const { tokens } = await client.getToken(code)
-    const profile = (await client.verifyIdToken({ idToken: tokens.id_token || '', audience: process.env.GOOGLE_CLIENT_ID })).getPayload()
+    const profile = (await client.verifyIdToken({ idToken: tokens.id_token || '', audience: clientId })).getPayload()
     if (!profile?.email || !profile.email_verified) throw new UnauthorizedException()
     const address = validate(email, profile.email)
     const account = await this.db.$transaction(async tx => {

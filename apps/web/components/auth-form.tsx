@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Brand } from './shell'
 import { api } from '../lib/client'
 
@@ -13,6 +13,13 @@ export function AuthForm({ mode, token, next }: { mode: Mode; token?: string; ne
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [length, setLength] = useState(0)
+  // Admins can switch Google sign-in and new registrations off in Settings.
+  const [options, setOptions] = useState({ google: true, registration: true })
+  useEffect(() => {
+    let live = true
+    api<{ google: boolean; registration: boolean }>('/auth/options').then(value => { if (live) setOptions(value) }).catch(() => undefined)
+    return () => { live = false }
+  }, [])
   const normal = mode === 'login' || mode === 'register'
   const complete = mode === 'reset' || mode === 'verify'
   const destination = next?.startsWith('/editor/') && /^\/editor\/[a-z0-9-]+$/.test(next) ? next : '/dashboard'
@@ -34,7 +41,8 @@ export function AuthForm({ mode, token, next }: { mode: Mode; token?: string; ne
     <Brand /><p className="eyebrow">{mode === 'login' ? 'SIGN IN' : 'YOUR INVITEIDEAS ACCOUNT'}</p><h1>{title}</h1>
     {mode === 'login' && <p>Please enter your credentials to access your dashboard.</p>}
     {mode === 'register' && <p>Create your account to start building your dream invitation.</p>}
-    {normal && <><a href="/api/auth/google" className="button outline google">Continue with Google</a><p className="eyebrow">OR {mode === 'register' ? 'REGISTER' : 'SIGN IN'} WITH EMAIL</p></>}
+    {mode === 'register' && !options.registration && <p role="status" className="error">New accounts are paused right now. Please check back soon.</p>}
+    {normal && options.google && <><a href="/api/auth/google" className="button outline google">Continue with Google</a><p className="eyebrow">OR {mode === 'register' ? 'REGISTER' : 'SIGN IN'} WITH EMAIL</p></>}
     <form className="stack" onSubmit={submit}>
       {mode === 'register' && <label>Full name<input name="name" maxLength={180} required autoComplete="name" /></label>}
       {!complete && <label>Email address<input name="email" type="email" maxLength={190} required autoComplete="email" /></label>}

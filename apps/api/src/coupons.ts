@@ -30,7 +30,7 @@ export class CouponController {
   constructor(private readonly db: Db) {}
 
   @Get()
-  list() { return this.db.coupon.findMany({ take: 100, orderBy: { startsAt: 'desc' } }) }
+  list() { return this.db.coupon.findMany({ take: 200, orderBy: { startsAt: 'desc' }, include: { _count: { select: { orders: { where: { status: 'SUCCESS' } } } } } }) }
 
   @Post()
   save(@Body() raw: unknown, @Req() req: AuthRequest) {

@@ -6,6 +6,7 @@ import { AdminGuard, AuthGuard, type AuthRequest, Mail } from './auth'
 import { Db, note, origin, publicSlug, short, validate, verifyMac } from './core'
 import { couponCode, couponDiscount } from './coupons'
 import { Invitations } from './invitations'
+import { Settings } from './settings'
 
 const gatewayId = z.string().regex(/^[A-Za-z0-9_]{1,80}$/)
 type GatewayOrder = { id: string; short_url?: string }
@@ -13,13 +14,13 @@ type GatewayPayment = { id: string; order_id: string; amount: number; currency: 
 
 @Injectable()
 export class Payments {
-  constructor(private readonly db: Db, private readonly mail: Mail) {}
-  async gateway<T>(path: string, payload?: object): Promise<T> {
-    const { RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET } = process.env
-    if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET) throw new ServiceUnavailableException('Razorpay is unavailable.')
+  constructor(private readonly db: Db, private readonly mail: Mail, private readonly settings: Settings) {}
+  async gateway<T>(path: string, payload?: object, keys?: { keyId: string; keySecret: string }): Promise<T> {
+    const razorpay = keys || await this.settings.razorpay()
+    if (!razorpay) throw new ServiceUnavailableException('Razorpay is unavailable.')
     const response = await fetch('https://api.razorpay.com/v1/' + path, {
       method: payload ? 'POST' : 'GET',
-      headers: { Authorization: 'Basic ' + Buffer.from(RAZORPAY_KEY_ID + ':' + RAZORPAY_KEY_SECRET).toString('base64'), 'Content-Type': 'application/json' },
+      headers: { Authorization: 'Basic ' + Buffer.from(razorpay.keyId + ':' + razorpay.keySecret).toString('base64'), 'Content-Type': 'application/json' },
       body: payload ? JSON.stringify(payload) : undefined,
       signal: AbortSignal.timeout(8000),
     }).catch(() => { throw new ServiceUnavailableException('Razorpay could not be reached.') })
@@ -58,7 +59,8 @@ export class Payments {
     }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted })
   }
   async start(id: string, method: 'ONLINE' | 'LINK', actorId?: string, promo?: string) {
-    if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) throw new ServiceUnavailableException('Razorpay is unavailable.')
+    const razorpay = await this.settings.razorpay()
+    if (!razorpay) throw new ServiceUnavailableException('Online payments are not available right now.')
     const order = await this.prepare(id, method, promo)
     return this.db.$transaction(async tx => {
       await tx.$queryRaw`SELECT id FROM orders WHERE id = ${order.id} FOR UPDATE`
@@ -67,7 +69,7 @@ export class Payments {
       if (method === 'ONLINE') {
         const gatewayOrderId = current.gatewayOrderId || (await this.gateway<GatewayOrder>('orders', { amount: current.amount, currency: current.currency, receipt: current.id })).id
         if (!current.gatewayOrderId) await tx.order.update({ where: { id: current.id }, data: { gatewayOrderId } })
-        return { id: current.id, gatewayOrderId, amount: current.amount, currency: current.currency, key: process.env.RAZORPAY_KEY_ID }
+        return { id: current.id, gatewayOrderId, amount: current.amount, currency: current.currency, key: razorpay.keyId }
       }
       if (current.paymentLinkUrl) return { url: current.paymentLinkUrl }
       const link = await this.gateway<GatewayOrder>('payment_links', { amount: current.amount, currency: current.currency, reference_id: current.id, accept_partial: false, description: 'InviteIdeas invitation' })
@@ -97,7 +99,7 @@ export class Payments {
       if (actorId) await tx.activityLog.create({ data: { actorId, targetId: order.id, action: 'OFFLINE_PAYMENT_VERIFIED', detail: { reference: String(data.offlineReference), notes: String(data.offlineNotes || '') } } })
       return { slug, email: invitation.owner.email, created: true }
     })
-    if (result.created && this.mail.available) {
+    if (result.created && await this.mail.available()) {
       await this.mail.send(result.email, 'Your InviteIdeas invitation is live', origin() + '/invite/' + result.slug).catch(() => console.error('Invitation activation email could not be delivered.'))
     }
     return { slug: result.slug }
@@ -106,7 +108,7 @@ export class Payments {
 
 @Controller()
 export class PaymentController {
-  constructor(private readonly db: Db, private readonly invitations: Invitations, private readonly payments: Payments) {}
+  constructor(private readonly db: Db, private readonly invitations: Invitations, private readonly payments: Payments, private readonly settings: Settings) {}
 
   @UseGuards(AuthGuard)
   @Post('invitations/:id/checkout')
@@ -121,13 +123,15 @@ export class PaymentController {
   async confirm(@Req() req: AuthRequest, @Param('id') id: string, @Body() raw: unknown) {
     const input = validate(z.object({ razorpay_payment_id: gatewayId, razorpay_signature: z.string().max(64) }), raw)
     const { order } = await this.invitations.own(id, req.account)
-    if (!order?.gatewayOrderId || !verifyMac(process.env.RAZORPAY_KEY_SECRET, order.gatewayOrderId + '|' + input.razorpay_payment_id, input.razorpay_signature)) throw new BadRequestException('Invalid payment signature.')
+    const razorpay = await this.settings.razorpay()
+    if (!order?.gatewayOrderId || !verifyMac(razorpay?.keySecret, order.gatewayOrderId + '|' + input.razorpay_payment_id, input.razorpay_signature)) throw new BadRequestException('Invalid payment signature.')
     return this.payments.confirmOnline(order, input.razorpay_payment_id)
   }
 
   @Post('payments/webhook')
   async webhook(@Req() req: RawBodyRequest<Request>, @Headers('x-razorpay-signature') signature: string) {
-    if (!req.rawBody || !verifyMac(process.env.RAZORPAY_WEBHOOK_SECRET, req.rawBody, signature)) throw new BadRequestException('Invalid webhook signature.')
+    const razorpay = await this.settings.razorpay()
+    if (!req.rawBody || !verifyMac(razorpay?.webhookSecret, req.rawBody, signature)) throw new BadRequestException('Invalid webhook signature.')
     const event = req.body
     const payment = event.payload?.payment?.entity
     if (event.event === 'payment.captured' && typeof payment?.order_id === 'string' && typeof payment.id === 'string') {
@@ -156,6 +160,7 @@ export class PaymentController {
   async offline(@Req() req: AuthRequest, @Param('id') id: string, @Body() raw: unknown) {
     const invitation = await this.invitations.own(id, req.account)
     if (invitation.source !== 'ADMIN') throw new NotFoundException()
+    if (!(await this.settings.offlinePayments())) throw new ServiceUnavailableException('Offline payments are switched off in Settings.')
     const input = validate(z.object({ type: z.enum(['Cash', 'UPI', 'Bank transfer', 'Other']), reference: short.max(160), notes: note }), raw)
     const order = await this.payments.prepare(id, 'OFFLINE')
     return this.payments.activate(order, { offlineReference: input.type + ': ' + input.reference, offlineNotes: input.notes }, req.account.id)

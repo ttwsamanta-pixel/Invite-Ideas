@@ -14,14 +14,15 @@ import { CouponController } from './coupons'
 import { Db, origin } from './core'
 import { Invitations, InvitationsController } from './invitations'
 import { PaymentController, Payments } from './payments'
+import { PublicSettingsController, Settings } from './settings'
 
 const secret = process.env.JWT_SECRET
 if (!secret || secret.length < 32) throw new Error('Set JWT_SECRET to a random value of at least 32 characters.')
 
 @Module({
   imports: [JwtModule.register({ secret }), ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }])],
-  controllers: [AuthController, InvitationsController, PaymentController, AdminController, ContentController, CouponController],
-  providers: [Db, AuthGuard, AdminGuard, AuthService, Mail, Invitations, Payments, { provide: APP_GUARD, useClass: ThrottlerGuard }],
+  controllers: [AuthController, InvitationsController, PaymentController, AdminController, ContentController, CouponController, PublicSettingsController],
+  providers: [Db, Settings, AuthGuard, AdminGuard, AuthService, Mail, Invitations, Payments, { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 class AppModule {}
 

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, UseGuards, Req, Param, Patch, Query, BadRequestException } from '@nestjs/common'
+import { Body, Controller, Get, Post, Put, UseGuards, Req, Param, Patch, Query, BadRequestException } from '@nestjs/common'
 import { mkdir, writeFile, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import sharp from 'sharp'
@@ -6,6 +6,8 @@ import { z } from 'zod'
 import { AdminGuard, AuthGuard, AuthService, Mail, type AuthRequest } from './auth'
 import { Db, email, note, short, slug, secureUrl, validate, weddingField, weddingLayout, weddingTheme, storage, token } from './core'
 import { Invitations } from './invitations'
+import { Payments } from './payments'
+import { Settings, settingsInput } from './settings'
 
 const imagePath = z.string().regex(/^\/images\/(?:wedding\/)?[a-z0-9-]+\.webp$/)
 const configSchema = z.object({ editorLabels: z.object({ name: short.optional(), story: short.optional(), family: short.optional() }).optional(), theme: weddingTheme, layout: weddingLayout.optional(), componentKey: z.string().regex(/^[A-Za-z][A-Za-z0-9-]{0,79}$/).optional(), opening: z.union([z.literal('envelope'), z.object({ type: z.enum(['envelope', 'royal-gate', 'floral-curtain', 'mirror-reveal', 'parchment', 'lotus-arch']), duration: z.number().int().min(1000).max(15000) })]).optional(), fields: z.array(weddingField).max(10).refine(items => new Set(items.map(item => item.key)).size === items.length).optional(), language: z.enum(['en', 'bn', 'hi']).optional(), place: short.optional(), events: z.array(short).min(1).max(20).optional(), names: short, image: imagePath, sections: z.array(z.enum(['events', 'countdown', 'gallery', 'story', 'family', 'rsvp', 'music'])).max(7) })
@@ -24,15 +26,15 @@ const audit = (actorId: string, action: string, targetId: string) => ({ actorId,
 @Controller('admin')
 @UseGuards(AuthGuard, AdminGuard)
 export class AdminController {
-  constructor(private readonly db: Db, private readonly invitations: Invitations, private readonly auth: AuthService, private readonly mail: Mail) {}
+  constructor(private readonly db: Db, private readonly invitations: Invitations, private readonly auth: AuthService, private readonly mail: Mail, private readonly settings: Settings, private readonly payments: Payments) {}
 
   @Get()
   async dashboard() {
     const [users, invitations, orders, logs, totals] = await Promise.all([
-      this.db.user.findMany({ where: { role: 'CUSTOMER' }, orderBy: { createdAt: 'desc' }, take: 100, select: { id: true, name: true, email: true, verifiedAt: true, createdAt: true } }),
-      this.db.invitation.findMany({ take: 100, orderBy: { createdAt: 'desc' }, select: { id: true, title: true, source: true, status: true, slug: true, finalEventAt: true, owner: { select: { name: true } } } }),
-      this.db.order.findMany({ take: 100, orderBy: { createdAt: 'desc' }, include: { invitation: { select: { title: true, owner: { select: { name: true, email: true } }, templateVersion: { select: { template: { select: { image: true, category: { select: { name: true } } } } } } } } } }),
-      this.db.activityLog.findMany({ take: 50, orderBy: { createdAt: 'desc' }, include: { actor: { select: { name: true } } } }),
+      this.db.user.findMany({ where: { role: 'CUSTOMER' }, orderBy: { createdAt: 'desc' }, take: 500, select: { id: true, name: true, email: true, verifiedAt: true, createdAt: true, googleId: true, _count: { select: { invitations: true } } } }),
+      this.db.invitation.findMany({ take: 500, orderBy: { createdAt: 'desc' }, select: { id: true, title: true, names: true, source: true, status: true, slug: true, finalEventAt: true, createdAt: true, owner: { select: { name: true, email: true } }, templateVersion: { select: { template: { select: { name: true, image: true } } } }, order: { select: { amount: true, status: true, method: true } } } }),
+      this.db.order.findMany({ take: 500, orderBy: { createdAt: 'desc' }, include: { invitation: { select: { title: true, owner: { select: { name: true, email: true } }, templateVersion: { select: { template: { select: { image: true, category: { select: { name: true } } } } } } } } } }),
+      this.db.activityLog.findMany({ take: 200, orderBy: { createdAt: 'desc' }, include: { actor: { select: { name: true } } } }),
       this.db.order.aggregate({ where: { status: 'SUCCESS' }, _sum: { amount: true }, _count: true }),
     ])
     return { users, invitations: invitations.map(invitation => this.invitations.present(invitation)), orders, logs, totals }
@@ -113,7 +115,7 @@ export class AdminController {
 
   @Post('customers/:id/activation')
   async activation(@Param('id') id: string) {
-    if (!this.mail.available) throw new BadRequestException('Email delivery is unavailable.')
+    if (!(await this.mail.available())) throw new BadRequestException('Email delivery is unavailable.')
     const customer = await this.db.user.findFirst({ where: { id, role: 'CUSTOMER' } })
     if (!customer) throw new BadRequestException('Customer unavailable.')
     if (customer.verifiedAt) await this.mail.send(customer.email, 'Your InviteIdeas account', 'Sign in from the InviteIdeas home page to access your invitation.')
@@ -187,7 +189,7 @@ export class AdminController {
   }
 
   @Get('templates')
-  templates() { return this.db.template.findMany({ include: { versions: { orderBy: { number: 'desc' }, take: 1 } } }) }
+  templates() { return this.db.template.findMany({ include: { category: { select: { slug: true, name: true } }, versions: { orderBy: { number: 'desc' }, take: 1 } } }) }
 
   @Post('templates/:slug/versions')
   version(@Req() req: AuthRequest, @Param('slug') id: string, @Body() raw: unknown) {
@@ -208,5 +210,80 @@ export class AdminController {
       await tx.activityLog.create({ data: audit(req.account.id, 'MUSIC_ADDED', track.id) })
       return track
     })
+  }
+
+  @Post('templates/:slug/status')
+  async templateStatus(@Req() req: AuthRequest, @Param('slug') id: string, @Body() raw: unknown) {
+    const { status } = validate(z.object({ status: z.enum(['PUBLISHED', 'UNPUBLISHED', 'ARCHIVED']) }), raw)
+    await this.db.$transaction([
+      this.db.template.update({ where: { slug: id }, data: { active: status === 'PUBLISHED', archivedAt: status === 'ARCHIVED' ? new Date() : null } }),
+      this.db.activityLog.create({ data: { actorId: req.account.id, action: 'TEMPLATE_' + status, targetId: id, detail: {} } }),
+    ])
+    return { ok: true }
+  }
+
+  @Post('templates/:slug/featured')
+  async templateFeatured(@Req() req: AuthRequest, @Param('slug') id: string, @Body() raw: unknown) {
+    const { featured } = validate(z.object({ featured: z.boolean() }), raw)
+    await this.db.$transaction([
+      this.db.template.update({ where: { slug: id }, data: { featured } }),
+      this.db.activityLog.create({ data: { actorId: req.account.id, action: featured ? 'TEMPLATE_FEATURED' : 'TEMPLATE_UNFEATURED', targetId: id, detail: {} } }),
+    ])
+    return { ok: true }
+  }
+
+  @Get('categories')
+  categories() { return this.db.category.findMany({ orderBy: { name: 'asc' }, include: { _count: { select: { templates: true } } } }) }
+
+  @Get('music')
+  musicList() { return this.db.musicTrack.findMany({ orderBy: { name: 'asc' }, include: { _count: { select: { invitations: true } } } }) }
+
+  @Patch('music/:id')
+  async musicUpdate(@Req() req: AuthRequest, @Param('id') id: string, @Body() raw: unknown) {
+    const data = validate(z.object({ active: z.boolean().optional(), name: short.optional(), artist: short.optional(), license: short.optional(), file: secureUrl.optional() }), raw)
+    return this.db.$transaction(async tx => {
+      const track = await tx.musicTrack.update({ where: { id }, data })
+      await tx.activityLog.create({ data: audit(req.account.id, 'MUSIC_UPDATED', id) })
+      return track
+    })
+  }
+
+  @Get('settings')
+  async settingsView() {
+    const [general, email, payments, signin, status] = await Promise.all([
+      this.settings.view('general'), this.settings.view('email'), this.settings.view('payments'), this.settings.view('signin'), this.settings.status(),
+    ])
+    return { general, email, payments, signin, status }
+  }
+
+  @Put('settings/:section')
+  async settingsSave(@Req() req: AuthRequest, @Param('section') rawSection: string, @Body() raw: unknown) {
+    const section = validate(settingsInput.section, rawSection)
+    const { values, clear } = validate(settingsInput.body, raw)
+    await this.settings.save(section, values, clear)
+    // Only the section name is logged, never the values.
+    await this.db.activityLog.create({ data: { actorId: req.account.id, action: 'SETTINGS_UPDATED', targetId: section, detail: {} } })
+    return this.settingsView()
+  }
+
+  @Post('settings/email/test')
+  async testEmail(@Req() req: AuthRequest) {
+    const mailer = await this.settings.mailer()
+    if (!mailer) throw new BadRequestException('Email is not set up yet. Save your SMTP details first.')
+    try {
+      await mailer.transport.verify()
+      await mailer.transport.sendMail({ to: req.account.email, from: mailer.from, subject: 'InviteIdeas test email', text: 'Your email settings work. This message was sent from the InviteIdeas admin panel.' })
+    } catch (error) {
+      throw new BadRequestException('The mail server refused the connection: ' + String((error as Error).message || error).slice(0, 200))
+    }
+    return { ok: true, to: req.account.email }
+  }
+
+  @Post('settings/payments/test')
+  async testRazorpay() {
+    const razorpay = await this.settings.razorpay()
+    if (!razorpay) throw new BadRequestException('Razorpay is switched off or its keys are missing.')
+    await this.payments.gateway('orders?count=1', undefined, razorpay).catch(() => { throw new BadRequestException('Razorpay did not accept these keys. Check the key ID and key secret.') })
+    return { ok: true, mode: razorpay.keyId.startsWith('rzp_live_') ? 'live' : 'test' }
   }
 }
