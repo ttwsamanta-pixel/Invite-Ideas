@@ -111,14 +111,14 @@ export class Settings {
   }
 
   /** SMTP from the dashboard when it is switched on, otherwise SMTP_URL and MAIL_FROM from the environment. */
-  async mailer(): Promise<{ transport: Transporter; from: string } | undefined> {
+  async mailer(): Promise<{ transport: Transporter; from: string | { name: string; address: string } } | undefined> {
     const email = await this.read('email')
     if (email.enabled && email.host && email.fromEmail) {
       const transport = createTransport({
         host: email.host, port: email.port, secure: email.security === 'ssl', requireTLS: email.security === 'starttls',
         auth: email.user ? { user: email.user, pass: email.password || '' } : undefined, connectionTimeout: 10_000,
       })
-      return { transport, from: email.fromName ? `"${email.fromName.replace(/"/g, '')}" <${email.fromEmail}>` : email.fromEmail }
+      return { transport, from: email.fromName ? { name: email.fromName, address: email.fromEmail } : email.fromEmail }
     }
     if (email.saved && email.enabled === false && email.host) return undefined
     if (process.env.SMTP_URL && process.env.MAIL_FROM) return { transport: createTransport(process.env.SMTP_URL), from: process.env.MAIL_FROM }

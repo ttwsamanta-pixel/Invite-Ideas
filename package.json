@@ -23,6 +23,8 @@
     "typescript-eslint": "^8"
   },
   "overrides": {
-    "effect": "3.22.5"
+    "effect": "3.22.5",
+    "flatted": "3.6.1",
+    "mysql2": "3.27.0"
   }
 }

@@ -24,7 +24,7 @@
     "express": "^5",
     "google-auth-library": "^10",
     "helmet": "^8",
-    "nodemailer": "10.6.1",
+    "nodemailer": "^11.4.1",
     "qrcode": "^1.5",
     "reflect-metadata": "^0.2",
     "rxjs": "^7",
@@ -37,6 +37,7 @@
     "@types/node": "^24",
     "@types/nodemailer": "^7",
     "@types/qrcode": "^1",
+    "mysql2": "^3.27.0",
     "prisma": "7.10.1",
     "tsx": "^4"
   }
