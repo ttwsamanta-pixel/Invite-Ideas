@@ -494,6 +494,33 @@ svg {
 .footer-grid a:hover {
   text-decoration: underline;
 }
+.footer-mail {
+  color: var(--wine);
+  font-weight: 700;
+}
+.footer-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.footer-grid .footer-social a {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #e4c9b4;
+  background: #fffaf3;
+  color: var(--wine);
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.footer-grid .footer-social a:hover {
+  text-decoration: none;
+  background: var(--wine);
+  border-color: var(--wine);
+  color: #fff;
+}
 .copyright {
   font-size: 0.78rem;
   border-top: 1px solid var(--line);

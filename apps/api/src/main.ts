@@ -1,5 +1,5 @@
 import 'reflect-metadata'
-import { Module } from '@nestjs/common'
+import { Injectable, Module } from '@nestjs/common'
 import { APP_GUARD, NestFactory } from '@nestjs/core'
 import { JwtModule } from '@nestjs/jwt'
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler'
@@ -19,10 +19,23 @@ import { PublicSettingsController, Settings } from './settings'
 const secret = process.env.JWT_SECRET
 if (!secret || secret.length < 32) throw new Error('Set JWT_SECRET to a random value of at least 32 characters.')
 
+/**
+ * Rate limits per visitor. Behind Cloudflare every request arrives from a Cloudflare address, so the visitor's
+ * own address comes from the CF-Connecting-IP header that Cloudflare sets (and overwrites if a client sends one).
+ */
+@Injectable()
+class VisitorThrottlerGuard extends ThrottlerGuard {
+  protected override async getTracker(req: Record<string, unknown>) {
+    const headers = req.headers as Record<string, string | string[] | undefined>
+    const visitor = headers['cf-connecting-ip']
+    return (typeof visitor === 'string' && visitor.length <= 45 ? visitor : undefined) || String(req.ip)
+  }
+}
+
 @Module({
   imports: [JwtModule.register({ secret }), ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }])],
   controllers: [AuthController, InvitationsController, PaymentController, AdminController, ContentController, CouponController, PublicSettingsController],
-  providers: [Db, Settings, AuthGuard, AdminGuard, AuthService, Mail, Invitations, Payments, { provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [Db, Settings, AuthGuard, AdminGuard, AuthService, Mail, Invitations, Payments, { provide: APP_GUARD, useClass: VisitorThrottlerGuard }],
 })
 class AppModule {}
 

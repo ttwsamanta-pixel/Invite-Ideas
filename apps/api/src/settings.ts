@@ -11,9 +11,13 @@ import { Db, validate } from './core'
 
 const text = (max = 180) => z.string().trim().max(max)
 const secret = z.string().max(500).optional()
+const profile = z.union([z.string().trim().max(300).regex(/^https:\/\/[^\s<>"']+$/, 'Social links must start with https://'), z.literal('')]).default('')
+/** Social profiles shown in the website footer and in emails. */
+export const socialKeys = ['instagram', 'facebook', 'youtube', 'pinterest', 'x', 'linkedin'] as const
 
 const schemas = {
-  general: z.object({ siteName: text(80), supportEmail: z.union([z.email().max(190), z.literal('')]), supportPhone: text(30), whatsapp: text(30), address: text(300) }),
+  general: z.object({ siteName: text(80), supportEmail: z.union([z.email().max(190), z.literal('')]), supportPhone: text(30), whatsapp: text(30), address: text(300),
+    instagram: profile, facebook: profile, youtube: profile, pinterest: profile, x: profile, linkedin: profile }),
   email: z.object({
     enabled: z.boolean(), host: text(190), port: z.number().int().min(1).max(65535), security: z.enum(['ssl', 'starttls', 'none']),
     user: text(190), password: secret, fromName: text(80), fromEmail: z.union([z.email().max(190), z.literal('')]),
@@ -29,7 +33,7 @@ export type SectionName = keyof Sections
 const SECRETS: Record<SectionName, string[]> = { general: [], email: ['password'], payments: ['razorpayKeySecret', 'razorpayWebhookSecret'], signin: ['googleClientSecret'] }
 
 const defaults: Sections = {
-  general: { siteName: 'InviteIdeas', supportEmail: '', supportPhone: '', whatsapp: '', address: '' },
+  general: { siteName: 'InviteIdeas', supportEmail: '', supportPhone: '', whatsapp: '', address: '', instagram: '', facebook: '', youtube: '', pinterest: '', x: '', linkedin: '' },
   email: { enabled: false, host: '', port: 587, security: 'starttls', user: '', fromName: 'InviteIdeas', fromEmail: '' },
   payments: { razorpayEnabled: false, razorpayKeyId: '', offlineEnabled: true, currency: 'INR' },
   signin: { registrationOpen: true, googleEnabled: false, googleClientId: '' },
@@ -152,6 +156,19 @@ export class Settings {
     return (await this.read('signin')).registrationOpen !== false
   }
 
+  /** Public business details: site name, support contacts and social profile links (no secrets). */
+  async brand() {
+    const general = await this.read('general')
+    const social: Record<string, string> = {}
+    for (const key of socialKeys) if (general[key]) social[key] = general[key] as string
+    const digits = String(general.whatsapp || '').replace(/\D/g, '')
+    if (digits.length >= 8) social.whatsapp = 'https://wa.me/' + digits
+    return {
+      siteName: general.siteName || 'InviteIdeas', supportEmail: general.supportEmail || process.env.SUPPORT_EMAIL || '',
+      supportPhone: general.supportPhone, whatsapp: general.whatsapp, social,
+    }
+  }
+
   /** Where each service gets its configuration from, for the status cards on the settings page. */
   async status() {
     const [email, payments, signin] = await Promise.all([this.read('email'), this.read('payments'), this.read('signin')])
@@ -174,8 +191,8 @@ export class PublicSettingsController {
   /** What the sign-in page needs to know: no secrets. */
   @Get('auth/options')
   async options() {
-    const [google, registration, general] = await Promise.all([this.settings.google(), this.settings.registrationOpen(), this.settings.read('general')])
-    return { google: Boolean(google), registration, siteName: general.siteName, supportEmail: general.supportEmail, supportPhone: general.supportPhone, whatsapp: general.whatsapp }
+    const [google, registration, brand] = await Promise.all([this.settings.google(), this.settings.registrationOpen(), this.settings.brand()])
+    return { google: Boolean(google), registration, ...brand }
   }
 }
 

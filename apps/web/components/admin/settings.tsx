@@ -3,6 +3,9 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Building2, CreditCard, KeyRound, Mail, RefreshCw, Send, ShieldCheck } from 'lucide-react'
 import { api } from '../../lib/client'
 import type { Run } from './types'
+import { SocialIcon, socialNetworks } from '../../lib/social'
+
+const socialHosts: Record<string, string> = { instagram: 'instagram.com', facebook: 'facebook.com', youtube: 'youtube.com/@', pinterest: 'pinterest.com', x: 'x.com', linkedin: 'linkedin.com/company' }
 import { Badge, Button, Card, Copy, Field, PageHeader, Switch, Tabs, type Tone } from './ui'
 
 type Values = Record<string, unknown> & { secrets?: Record<string, boolean>; saved?: boolean }
@@ -99,13 +102,18 @@ function Actions({ children }: { children: ReactNode }) { return <div className=
 
 function General({ values: initial, busy, save }: { values: Values; busy: boolean; save: Save }) {
   const { values, input } = useForm(initial)
-  return <Card title="Business details" description="Shown to customers on the sign-in page, emails and support links.">
+  return <Card title="Business details" description="Shown to customers in the website footer, on the contact page and in every email.">
     <form className="aw-form aw-form-grid" onSubmit={event => { event.preventDefault(); void save('general', values) }}>
       <Field label="Site name"><input required maxLength={80} {...input('siteName')} /></Field>
       <Field label="Support email"><input type="email" maxLength={190} {...input('supportEmail')} placeholder="support@yourdomain.com" /></Field>
       <Field label="Support phone"><input type="tel" maxLength={30} {...input('supportPhone')} placeholder="+91 98xxxxxx00" /></Field>
-      <Field label="WhatsApp number"><input type="tel" maxLength={30} {...input('whatsapp')} placeholder="+91 98xxxxxx00" /></Field>
+      <Field label="WhatsApp number" hint="With country code. Shown as a WhatsApp icon in the footer and emails."><input type="tel" maxLength={30} {...input('whatsapp')} placeholder="+91 98xxxxxx00" /></Field>
       <Field label="Business address" wide><textarea rows={3} maxLength={300} {...input('address')} /></Field>
+      <div className="aw-field-wide aw-subhead"><strong>Social profiles</strong><small>Shown as icons in the website footer and at the bottom of every email. Leave a field empty to hide that icon.</small></div>
+      {socialNetworks.filter(network => network.key !== 'whatsapp').map(network => <Field key={network.key} label={network.label}>
+        <div className="aw-social-input"><span aria-hidden="true"><SocialIcon svg={network.svg} size={18} /></span>
+          <input type="url" maxLength={300} pattern="https://.+" {...input(network.key)} placeholder={'https://' + socialHosts[network.key] + '/yourpage'} /></div>
+      </Field>)}
       <Actions><Button variant="primary" type="submit" disabled={busy}>Save details</Button></Actions>
     </form>
   </Card>

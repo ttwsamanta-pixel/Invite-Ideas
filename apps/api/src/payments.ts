@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { AdminGuard, AuthGuard, type AuthRequest, Mail } from './auth'
 import { Db, note, origin, publicSlug, short, validate, verifyMac } from './core'
 import { couponCode, couponDiscount } from './coupons'
+import { emails } from './emails'
 import { Invitations } from './invitations'
 import { Settings } from './settings'
 
@@ -88,19 +89,19 @@ export class Payments {
   async activate(order: Order, data: Prisma.OrderUpdateManyMutationInput, actorId?: string) {
     const result = await this.db.$transaction(async tx => {
       const changed = await tx.order.updateMany({ where: { id: order.id, status: 'PENDING' }, data: { ...data, status: 'SUCCESS', paidAt: new Date() } })
-      const invitation = await tx.invitation.findUniqueOrThrow({ where: { id: order.invitationId }, include: { owner: { select: { email: true } }, order: true } })
+      const invitation = await tx.invitation.findUniqueOrThrow({ where: { id: order.invitationId }, include: { owner: { select: { email: true, name: true } }, order: true } })
       if (!changed.count) {
-        if (invitation.order?.status === 'SUCCESS' && invitation.slug && (!data.gatewayPaymentId || invitation.order.gatewayPaymentId === data.gatewayPaymentId)) return { slug: invitation.slug, email: invitation.owner.email, created: false }
+        if (invitation.order?.status === 'SUCCESS' && invitation.slug && (!data.gatewayPaymentId || invitation.order.gatewayPaymentId === data.gatewayPaymentId)) return { slug: invitation.slug, email: invitation.owner.email, name: invitation.owner.name, title: invitation.title, created: false }
         throw new ConflictException('The order is already closed.')
       }
       if (invitation.status !== 'PAYMENT_PENDING') throw new ConflictException('The invitation cannot be activated.')
       const slug = publicSlug(invitation.title, invitation.id)
       await tx.invitation.update({ where: { id: invitation.id }, data: { slug, status: invitation.finalEventAt > new Date() ? 'ACTIVE' : 'LOCKED' } })
       if (actorId) await tx.activityLog.create({ data: { actorId, targetId: order.id, action: 'OFFLINE_PAYMENT_VERIFIED', detail: { reference: String(data.offlineReference), notes: String(data.offlineNotes || '') } } })
-      return { slug, email: invitation.owner.email, created: true }
+      return { slug, email: invitation.owner.email, name: invitation.owner.name, title: invitation.title, created: true }
     })
     if (result.created && await this.mail.available()) {
-      await this.mail.send(result.email, 'Your InviteIdeas invitation is live', origin() + '/invite/' + result.slug).catch(() => console.error('Invitation activation email could not be delivered.'))
+      await this.mail.send(result.email, emails.invitationLive(await this.mail.brand(), result.name, result.title, origin() + '/invite/' + result.slug)).catch(() => console.error('Invitation activation email could not be delivered.'))
     }
     return { slug: result.slug }
   }

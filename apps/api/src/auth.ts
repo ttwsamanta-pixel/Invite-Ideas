@@ -7,6 +7,7 @@ import { OAuth2Client } from 'google-auth-library'
 import { z } from 'zod'
 import { Db, digest, email, origin, password, short, token, validate } from './core'
 import { Settings } from './settings'
+import { emails, type EmailMessage } from './emails'
 
 export type Account = { id: string; email: string; name: string; role: 'ADMIN' | 'CUSTOMER' }
 export type AuthRequest = Request & { account: Account }
@@ -39,10 +40,13 @@ export class Mail {
   constructor(private readonly settings: Settings) {}
   /** Email works when SMTP is set up in the dashboard or in the environment. */
   async available() { return Boolean(await this.settings.mailer()) }
-  async send(to: string, subject: string, text: string) {
+  /** Business details used in every email: name, support address and social links. */
+  brand() { return this.settings.brand() }
+  async send(to: string, message: EmailMessage) {
     const mailer = await this.settings.mailer()
     if (!mailer) throw new ServiceUnavailableException('Email delivery is unavailable.')
-    await mailer.transport.sendMail({ to, subject, text, from: mailer.from })
+    const brand = await this.settings.brand()
+    await mailer.transport.sendMail({ to, from: mailer.from, subject: message.subject, html: message.html, text: message.text, ...(brand.supportEmail ? { replyTo: brand.supportEmail } : {}) })
   }
 }
 @Injectable()
@@ -56,10 +60,12 @@ export class AuthService {
     res.cookie('refresh', refresh, { ...cookie(), maxAge: 14 * day })
     return account
   }
-  async emailToken(user: { id: string; email: string }, kind: 'verify' | 'reset') {
+  async emailToken(user: { id: string; email: string; name?: string | null }, kind: 'verify' | 'reset', invitedByAdmin = false) {
     const raw = token()
     await this.db.accountToken.create({ data: { hash: digest(raw), userId: user.id, kind, expires: new Date(Date.now() + (kind === 'verify' ? day : 3_600_000)) } })
-    await this.mail.send(user.email, kind === 'verify' ? 'Verify your InviteIdeas email' : 'Reset your InviteIdeas password', origin() + '/' + kind + '?token=' + raw)
+    const url = origin() + '/' + kind + '?token=' + raw
+    const brand = await this.mail.brand()
+    await this.mail.send(user.email, kind === 'verify' ? emails.verify(brand, user.name, url, invitedByAdmin) : emails.reset(brand, user.name, url))
   }
 }
 

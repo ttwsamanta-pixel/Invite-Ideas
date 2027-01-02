@@ -5,6 +5,7 @@ import { Heart, Menu, Search, ShoppingBag, UserRound, X } from 'lucide-react'
 import { useState } from 'react'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { SocialIcon, socialNetworks, type SocialLinks } from '../lib/social'
 
 export const useFavorites = create<{ ids: string[]; toggle: (id: string) => void }>()(persist(set => ({
   ids: [], toggle: id => set(state => ({ ids: state.ids.includes(id) ? state.ids.filter(key => key !== id) : [...state.ids, id] })),
@@ -37,9 +38,13 @@ export function Header() {
     {search && <form action="/templates" className="wrap search-panel"><input autoFocus name="q" aria-label="Search templates" placeholder="Search templates, e.g. Bengali Wedding" /><button className="button">Search</button></form>}
   </header>
 }
-export function Footer({ description }: { description: string }) {
+export function Footer({ description, social = {}, supportEmail }: { description: string; social?: SocialLinks; supportEmail?: string }) {
+  const profiles = socialNetworks.filter(network => social[network.key]?.startsWith('https://'))
   return <footer className="footer"><div className="wrap footer-grid">
-    <div><Brand /><p>{description}</p></div>
+    <div><Brand /><p>{description}</p>
+      {supportEmail && <a className="footer-mail" href={'mailto:' + supportEmail}>{supportEmail}</a>}
+      {profiles.length > 0 && <div className="footer-social">{profiles.map(network => <a key={network.key} href={social[network.key]} target="_blank" rel="noopener noreferrer" aria-label={network.label} title={network.label}><SocialIcon svg={network.svg} size={18} /></a>)}</div>}
+    </div>
     <div><strong>Explore</strong><Link href="/templates/bengali-wedding">Bengali Wedding</Link><Link href="/templates">All templates</Link><Link href="/pricing">Pricing</Link></div>
     <div><strong>InviteIdeas</strong><Link href="/#how-it-works">How It Works</Link><Link href="/blog">Blog</Link><Link href="/contact">Contact</Link><Link href="/about">About</Link></div>
     <div><strong>Account & help</strong><Link href="/dashboard">My invitations</Link><Link href="/faq">FAQ</Link><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link></div>

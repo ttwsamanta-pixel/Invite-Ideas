@@ -381,3 +381,12 @@
   .aw-drawer-body, .aw-drawer > header, .aw-drawer > footer { padding-inline: 14px; }
   .aw-template-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
 }
+
+/* Settings: social profiles */
+.aw-subhead { display: grid; gap: 3px; padding-top: 10px; border-top: 1px solid var(--aw-line); }
+.aw-subhead strong { color: var(--aw-plum); font-size: .95rem; }
+.aw-subhead small { color: #6f5c6a; font-weight: 400; font-size: .8rem; }
+.aw-social-input { display: flex; align-items: center; border: 1px solid #dccbc4; border-radius: 7px; background: #fff; overflow: hidden; }
+.aw-social-input:focus-within { border-color: #a45076; box-shadow: 0 0 0 3px #a4507622; }
+.aw-social-input > span { display: grid; place-items: center; width: 40px; align-self: stretch; color: var(--aw-plum); background: #fbf1f4; border-right: 1px solid #eedde3; }
+.aw-field .aw-social-input input { border: 0 !important; box-shadow: none !important; border-radius: 0; }

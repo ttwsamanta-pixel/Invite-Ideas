@@ -14,7 +14,7 @@ export function AuthForm({ mode, token, next }: { mode: Mode; token?: string; ne
   const [error, setError] = useState('')
   const [length, setLength] = useState(0)
   // Admins can switch Google sign-in and new registrations off in Settings.
-  const [options, setOptions] = useState({ google: true, registration: true })
+  const [options, setOptions] = useState({ google: false, registration: true })
   useEffect(() => {
     let live = true
     api<{ google: boolean; registration: boolean }>('/auth/options').then(value => { if (live) setOptions(value) }).catch(() => undefined)

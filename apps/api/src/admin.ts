@@ -8,6 +8,7 @@ import { Db, email, note, short, slug, secureUrl, validate, weddingField, weddin
 import { Invitations } from './invitations'
 import { Payments } from './payments'
 import { Settings, settingsInput } from './settings'
+import { emails } from './emails'
 
 const imagePath = z.string().regex(/^\/images\/(?:wedding\/)?[a-z0-9-]+\.webp$/)
 const configSchema = z.object({ editorLabels: z.object({ name: short.optional(), story: short.optional(), family: short.optional() }).optional(), theme: weddingTheme, layout: weddingLayout.optional(), componentKey: z.string().regex(/^[A-Za-z][A-Za-z0-9-]{0,79}$/).optional(), opening: z.union([z.literal('envelope'), z.object({ type: z.enum(['envelope', 'royal-gate', 'floral-curtain', 'mirror-reveal', 'parchment', 'lotus-arch']), duration: z.number().int().min(1000).max(15000) })]).optional(), fields: z.array(weddingField).max(10).refine(items => new Set(items.map(item => item.key)).size === items.length).optional(), language: z.enum(['en', 'bn', 'hi']).optional(), place: short.optional(), events: z.array(short).min(1).max(20).optional(), names: short, image: imagePath, sections: z.array(z.enum(['events', 'countdown', 'gallery', 'story', 'family', 'rsvp', 'music'])).max(7) })
@@ -118,8 +119,8 @@ export class AdminController {
     if (!(await this.mail.available())) throw new BadRequestException('Email delivery is unavailable.')
     const customer = await this.db.user.findFirst({ where: { id, role: 'CUSTOMER' } })
     if (!customer) throw new BadRequestException('Customer unavailable.')
-    if (customer.verifiedAt) await this.mail.send(customer.email, 'Your InviteIdeas account', 'Sign in from the InviteIdeas home page to access your invitation.')
-    else await this.auth.emailToken(customer, 'verify')
+    if (customer.verifiedAt) await this.mail.send(customer.email, emails.account(await this.mail.brand(), customer.name))
+    else await this.auth.emailToken(customer, 'verify', true)
     return { ok: true }
   }
 
@@ -272,7 +273,8 @@ export class AdminController {
     if (!mailer) throw new BadRequestException('Email is not set up yet. Save your SMTP details first.')
     try {
       await mailer.transport.verify()
-      await mailer.transport.sendMail({ to: req.account.email, from: mailer.from, subject: 'InviteIdeas test email', text: 'Your email settings work. This message was sent from the InviteIdeas admin panel.' })
+      const message = emails.test(await this.settings.brand())
+      await mailer.transport.sendMail({ to: req.account.email, from: mailer.from, subject: message.subject, html: message.html, text: message.text })
     } catch (error) {
       throw new BadRequestException('The mail server refused the connection: ' + String((error as Error).message || error).slice(0, 200))
     }
